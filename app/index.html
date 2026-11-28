@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integrated Temporal Network builder</title>
+<meta name="description" content="Upload a coded episode log (self-regulated learning, collaboration, clickstream and more) and get a network that shows time spent, when behaviours happened, and what followed what. Runs entirely in your browser.">
+<meta property="og:title" content="Integrated Temporal Network builder">
+<meta property="og:description" content="A network for learning logs that shows duration, timing and sequence in one figure. Your data stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F8;--panel:#FFFFFF;--ink:#1B1F27;--muted:#5C6371;--line:#DADEE5;--track:#E7EAEF;--accent:#4B3FB5;--on-accent:#FFFFFF;--accent-soft:#ECEAFB;--danger:#B42318;--warn:#8A5A00;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13151A;--panel:#1B1E25;--ink:#E8EAEE;--muted:#9CA3AF;--line:#2D323C;--track:#2A2F39;--accent:#A497FF;--on-accent:#16132E;--accent-soft:#2A2748;--danger:#F97066;--warn:#E3B341;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151A;--panel:#1B1E25;--ink:#E8EAEE;--muted:#9CA3AF;--line:#2D323C;--track:#2A2F39;--accent:#A497FF;--on-accent:#16132E;--accent-soft:#2A2748;--danger:#F97066;--warn:#E3B341;color-scheme:dark}
+:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding:0 20px 40px}
+h1{font-size:26px;line-height:1.2;font-weight:600;margin:0;letter-spacing:-0.01em}
+h1:focus{outline:none}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.lede{margin:6px 0 0;color:var(--muted)}
+.eyebrow{margin:0 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.appbar .in{max-width:1380px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{display:block;font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.steps{display:flex;gap:2px;margin-left:auto}
+.steps button{display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:999px;padding:5px 11px 5px 6px;font-size:13.5px;color:var(--muted)}
+.steps button i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:12px;font-weight:600}
+.steps button[aria-current="step"]{background:var(--accent-soft);color:var(--ink)}
+.steps button[aria-current="step"] i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.steps button:disabled{opacity:.45;cursor:default}
+.steps button:not(:disabled):not([aria-current]):hover{color:var(--ink)}
+@media (max-width:700px){.steps .lbl{display:none}.steps button{padding:5px}.brand small{display:none}.brand b{font-size:15px}}
+@media (max-width:1000px){.brand small{display:none}.brand b{white-space:normal;max-width:11em}}
+
+/* controls */
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.filebtn{font:inherit;font-size:14px;line-height:1.3;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--muted)}
+.primary,button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.primary:hover{border-color:var(--ink)}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.btn-lg{font-size:15px;padding:9px 18px;border-radius:8px}
+.filebtn{position:relative;display:inline-block}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.sitelink{color:var(--accent);font-size:13.5px;font-weight:600;text-decoration:none}
+.sitelink:hover{text-decoration:underline;text-underline-offset:3px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.status{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.status.err{color:var(--danger)}
+textarea{display:block;width:100%;min-height:170px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:6px}
+select,input[type=number]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.f small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.f>select,.f>input{min-width:0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:9px 0}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.check small{display:block;color:var(--muted);font-size:12px}
+input[type=range]{accent-color:var(--accent)}
+
+/* step 1: start */
+.hero{max-width:780px;margin:44px auto 28px;text-align:center}
+.hero h1{font-size:clamp(28px,4.6vw,42px);line-height:1.1;letter-spacing:-0.02em}
+.hero .lede{font-size:17px;margin-top:12px}
+.start-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;max-width:1100px;margin:0 auto;align-items:start}
+@media (max-width:880px){.start-grid{grid-template-columns:minmax(0,1fr)}}
+.drop{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:40px 24px 30px;text-align:center;transition:border-color .15s,background-color .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop .ico{display:block;width:52px;height:52px;margin:0 auto 12px;color:var(--accent)}
+.drop h2{font-size:20px;margin:0 0 4px}
+.drop>.hint{font-size:14px;margin:0 auto;max-width:44ch}
+.drop>.row{justify-content:center;margin-top:18px}
+.drop .or{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.drop .status{margin-top:14px}
+.paste{margin-top:20px;text-align:left}
+.paste label{display:block}
+.need table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:2px}
+.need th,.need td{text-align:left;vertical-align:top;padding:7px 6px 7px 0;border-top:1px solid var(--line)}
+.need th{font-weight:600;white-space:nowrap;padding-right:12px}
+.need td span{display:block;color:var(--muted);font-size:12.5px}
+.req{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1100px;margin:18px auto 0}
+@media (max-width:880px){.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.features{grid-template-columns:minmax(0,1fr)}.feat{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px}.feat svg{grid-row:span 2;margin:2px 0 0}}
+.feat svg{display:block;width:44px;height:32px;margin-bottom:8px;color:var(--ink)}
+.feat b{display:block;font-size:14.5px;font-weight:600}
+.feat p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.privacy{display:flex;gap:8px;align-items:flex-start;justify-content:center;max-width:1100px;margin:22px auto 0;font-size:13.5px;color:var(--muted);text-align:left}
+.privacy svg{flex:none;width:16px;height:16px;margin-top:2px}
+
+/* step 2: check */
+.stage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:28px 0 16px}
+.stage-head .row{margin-top:0}
+.check-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:980px){.check-grid{grid-template-columns:minmax(0,1fr)}}
+.ck-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:1100px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.maps label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600}
+.maps label small{font-weight:400;color:var(--muted);font-size:12px}
+.maps select{font-weight:400}
+.maps label.miss select{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.unitrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13.5px}
+.unitrow select{width:auto}
+.tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11.5px;font-weight:600;vertical-align:1px}
+.tablewrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+table.pv{border-collapse:collapse;min-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+table.pv th,table.pv td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.pv th{position:sticky;top:0;background:var(--bg);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;font-weight:600}
+table.pv tbody tr:last-child td{border-bottom:0}
+table.pv .off{color:var(--muted);font-weight:400}
+table.pv .ln{color:var(--muted);font-weight:400;text-align:right}
+table.pv tr.bad td{color:var(--danger);background:transparent}
+table.pv tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.tile b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+.tile span{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip span{color:var(--muted)}
+.warns{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.warns li{display:flex;gap:9px;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.warns li svg{flex:none;width:16px;height:16px;margin-top:2px}
+.warns li.warn svg{color:var(--warn)}
+.warns li.info svg{color:var(--muted)}
+.warns li.ok svg{color:var(--accent)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+/* step 3: explore */
+.toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin:24px 0 16px}
+.toolbar .ds{flex:1 1 320px;min-width:0}
+.toolbar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toolbar .row{margin-top:0}
+.toolbar .note{margin:0;flex-basis:100%;text-align:right}
+.toolbar .sep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
+/* The figure takes the main column; settings, guide, behaviour details and the AI reading share one tabbed side panel. */
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 370px;align-items:start}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,1fr)}}
+.fig{padding:12px 14px 14px;min-width:0}
+.side{position:sticky;top:68px;display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 84px);padding:0;overflow:hidden}
+@media (max-width:1040px){.side{position:static;max-height:none}}
+.tabs{display:flex;gap:0;padding:4px 8px 0;border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:9px 6px 8px;margin-bottom:-1px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tabs .new{display:inline-block;margin-left:5px;padding:0 5px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-size:10.5px;font-weight:600;vertical-align:1px}
+.tabpanel{padding:12px 16px 16px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.tabpanel>h2{margin-top:2px}
+.grp{border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0}
+.grp>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:12px 0;font-weight:600;font-size:14.5px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"";width:7px;height:7px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.grp[open]>summary::after{transform:rotate(-135deg)}
+.grp>div{padding:0 0 8px}
+.fighead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:0 2px 10px;border-bottom:1px solid var(--line)}
+.fighead .lbl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.arrows{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.arrows button{padding:4px 10px;font-size:13px}
+.frames{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frames button{padding:4px 10px;font-size:13px}
+.frames button small{margin-left:5px;font-size:11.5px;color:var(--muted)}
+.frames #play{display:inline-flex;align-items:center;gap:6px}
+.frames #play svg{width:10px;height:10px}
+.win{display:flex;align-items:flex-end;gap:12px;margin:8px 4px 2px;font-size:13px;color:var(--muted)}
+.win>span{padding-bottom:5px}
+.range2{position:relative;flex:1;height:44px}
+.range2 .rt{position:absolute;left:9px;right:9px;top:29px;height:4px;border-radius:2px;background:var(--track)}
+.range2 .rf{position:absolute;top:0;height:4px;border-radius:2px;background:var(--accent)}
+.range2 input{position:absolute;left:0;top:21px;width:100%;margin:0;height:20px;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.range2 input::-webkit-slider-runnable-track{background:none;height:20px}
+.range2 input::-moz-range-track{background:none}
+.range2 input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);cursor:grab;margin-top:1px}
+.range2 input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);cursor:grab}
+.winlbl{min-width:84px;text-align:right;color:var(--ink)}
+svg#net{display:block;width:100%;height:auto}
+.figbox{overflow-x:auto;overscroll-behavior-x:contain}
+.swipe{display:none;margin:2px 6px 0;font-size:12.5px;color:var(--muted)}
+@media (max-width:700px){svg#net{min-width:600px}.swipe{display:block}.fig{padding:8px 6px 12px}}
+svg#net [data-b]{cursor:pointer}
+svg#net [data-b]:focus{outline:none}
+svg#net [data-b]:focus-visible .hl{stroke-width:2}
+.lg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px 12px;align-items:start;font-size:13.5px;line-height:1.45}
+.lg svg{display:block;width:40px;height:30px;color:var(--ink)}
+.lg b{font-weight:600}
+.bar{height:8px;border-radius:4px;margin:14px 0 4px}
+.barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.det h3{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 4px}
+.det h3 i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.det p{margin:2px 0;font-size:13.5px}
+.det .m{color:var(--muted)}
+.det svg{display:block;width:100%;height:auto;margin:10px 0 2px}
+.det ul{list-style:none;padding:0;margin:4px 0 0;font-size:13px}
+.det li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.det h4{font-size:13px;font-weight:600;margin:12px 0 2px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.about p{font-size:14px;line-height:1.55;margin:0 0 10px}
+.about .m{color:var(--muted)}
+
+/* check: code manager */
+.codes-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.codes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
+.codes li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto auto auto;align-items:center;gap:6px;padding:3px 4px;border-radius:6px}
+.codes li:hover{background:var(--bg)}
+.codes li>i{width:10px;height:10px;border-radius:50%;box-sizing:border-box}
+.codes input[type=text]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:3px 7px;width:100%;min-width:0}
+.codes input[type=checkbox]{accent-color:var(--accent);margin:0 2px}
+.codes .n{font-size:12px;color:var(--muted);min-width:2.6em;text-align:right}
+.codes .icon-btn{padding:3px}
+.codes .icon-btn svg{width:13px;height:13px}
+.codes .icon-btn:disabled{opacity:.25;cursor:default;background:none}
+.codes li.off input[type=text]{color:var(--muted);text-decoration:line-through}
+.codes .mg{grid-column:2/-1;font-size:11.5px;color:var(--muted);margin:-2px 0 2px 2px}
+
+/* explore: group picker and the side-by-side comparison */
+.grpsel{display:flex;align-items:center;gap:6px}
+.grpsel select{width:auto;font-size:13px;padding:4px 8px}
+.compare{margin-top:6px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.cmp-grid figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cmp-grid svg{display:block;width:100%;height:auto}
+.cmp-diff{margin-top:16px}
+.cmp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.cmp-head h3{font-size:15px;font-weight:600;margin:0}
+.cmp-head label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cmp-head select{width:auto;font-size:13px;padding:3px 6px}
+.cmp-diff table{width:100%;border-collapse:collapse;font-size:13px}
+.cmp-diff th,.cmp-diff td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp-diff thead th{font-weight:600;background:var(--bg)}
+.cmp-diff td.d{font-weight:600;white-space:nowrap}
+.cmp-diff .m{color:var(--muted)}
+
+/* explore: dataset title, export menu, hover card, activity strip, keys hint */
+.title-row{display:flex;align-items:center;gap:6px;min-width:0}
+.title-row h1{min-width:0}
+.title-row h1[contenteditable="true"]{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;text-overflow:clip;white-space:normal}
+.icon-btn{border:0;background:none;padding:4px;border-radius:6px;color:var(--muted);line-height:0}
+.icon-btn:hover{color:var(--ink);background:var(--accent-soft)}
+.icon-btn svg{width:16px;height:16px}
+details.menu{position:relative}
+details.menu>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:14px;line-height:1.3;border-radius:6px;padding:6px 12px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+details.menu>summary::-webkit-details-marker{display:none}
+details.menu>summary svg{width:12px;height:12px;transition:transform .15s}
+details.menu[open]>summary svg{transform:rotate(180deg)}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:250px;display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px}
+.menu-pop button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:8px 10px;background:none}
+.menu-pop button:hover,.menu-pop button:focus-visible{background:var(--accent-soft)}
+.menu-pop small{display:block;font-size:12px;color:var(--muted)}
+#exp-btns{display:contents}
+.figbox{position:relative}
+.tipcard{position:absolute;z-index:6;pointer-events:none;width:250px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:9px 11px 10px;font-size:13px;line-height:1.4}
+.tipcard b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
+.tipcard .m{color:var(--muted)}
+.tipcard svg{display:block;width:100%;height:30px;margin-top:7px}
+.tipcard .ax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#net .edge,#net [data-b]{transition:opacity .12s}
+#net.hov .edge{opacity:.07}
+#net.hov .edge.on{opacity:1}
+#net.hov [data-b]{opacity:.4}
+#net.hov [data-b].on{opacity:1}
+.range2 .act{position:absolute;left:9px;right:9px;top:6px;height:14px}
+.range2 .act svg{display:block;width:100%;height:100%}
+.range2 .act rect.in{fill:var(--accent);fill-opacity:.32}
+.range2 .act rect.out{fill:var(--muted);fill-opacity:.16}
+
+.keys{margin:8px 6px 0;font-size:12px;color:var(--muted)}
+.keys kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg)}
+@media (hover:none){.keys{display:none}}
+@media (prefers-reduced-motion: reduce){#net .edge,#net [data-b],details.menu>summary svg{transition:none}}
+
+/* simpler explore view: quiet buttons, a View menu, short guide, collapsed setting groups */
+button.ghost{border-color:transparent;background:none;color:var(--muted)}
+button.ghost:hover{color:var(--ink);background:var(--accent-soft);border-color:transparent}
+details.menu.view>summary{background:var(--panel);color:var(--ink);border-color:var(--line);font-size:13px;padding:4px 10px}
+details.menu.view>summary:hover{border-color:var(--muted)}
+.fighead .frames{flex:1 1 auto}
+.menu-pop .arrows{display:flex;align-items:center;gap:6px;padding:6px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:13px}
+.menu-pop .arrows button{display:inline-block;width:auto;white-space:nowrap;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px}
+.menu-pop .arrows button[aria-pressed="true"]{border-color:var(--accent)}
+.menu-pop>button[aria-pressed]{position:relative;padding-right:30px}
+.menu-pop>button[aria-pressed="true"]::after{content:"\2713";position:absolute;right:11px;top:8px;color:var(--accent);font-weight:600}
+.lg .long{display:none}
+.lg.full .long{display:inline}
+.guide-foot{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.guide-foot .keys{margin:0}
+.grp>summary .chg{margin-left:auto;margin-right:12px;font-size:11.5px;font-weight:600;color:var(--accent)}
+.codes-head .linkbtn{font-size:13px}
+#codes-box{margin-top:8px}
+
+/* app bar actions and the About dialog */
+.bar-actions{display:flex;gap:6px;align-items:center;padding-left:14px;border-left:1px solid var(--line)}
+.bar-actions button{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:5px 10px}
+.bar-actions svg{width:15px;height:15px;flex:none}
+.bar-actions a.barlink{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;line-height:1.3;padding:5px 10px;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.bar-actions a.barlink:hover{border-color:var(--muted)}
+@media (max-width:700px){.bar-actions .lbl{display:none}.bar-actions{padding-left:8px}.appbar .in{gap:10px}}
+@media (max-width:480px){.brand>span{display:none}}
+dialog.about{width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:22px 24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog.about::backdrop{background:rgba(15,17,22,.45)}
+dialog.about h2{font-size:19px;margin:0 0 12px}
+dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
+#save-body img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+#save-body textarea{display:block;width:100%;height:220px;margin:8px 0;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dlg-x{float:right;margin:-6px -8px 0 0;border:0;background:none;font-size:22px;line-height:1;padding:4px 8px;color:var(--muted)}
+
+/* step 1: offline strip */
+.offline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;max-width:1100px;margin:18px auto 0}
+.offline b{display:block;font-size:14.5px;font-weight:600}
+.offline p{margin:2px 0 0;font-size:13.5px;color:var(--muted);max-width:70ch}
+.offline .ico{display:flex;gap:14px;align-items:flex-start;min-width:0;flex:1 1 420px}
+.offline .ico svg{flex:none;width:28px;height:28px;color:var(--accent);margin-top:2px}
+
+/* AI reading */
+.ai .f{grid-template-columns:minmax(0,1fr);gap:4px;margin:10px 0}
+.ai .f>span{font-weight:600;font-size:13.5px}
+.ai .f small{font-weight:400}
+.ai input[type=text],.ai input[type=password],.ai input[type=url]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%;min-width:0}
+.ai textarea{min-height:64px;font-family:inherit;font-size:13.5px}
+.ai .sendto{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.ai .sendto svg{flex:none;width:14px;height:14px;margin-top:2px}
+.ai pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.45;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-height:260px;overflow:auto;margin:8px 0 0}
+.ai details>summary{cursor:pointer;font-size:13px;color:var(--accent);margin-top:10px}
+.ai-out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ai-out .meta{font-size:12px;color:var(--muted);margin:0 0 8px}
+.ai-out .stale{font-size:12.5px;color:var(--warn);background:var(--bg);border-radius:6px;padding:6px 9px;margin:0 0 10px}
+.md{font-size:14px;line-height:1.55}
+.md h4{font-size:14px;font-weight:600;margin:14px 0 4px}
+.md h4:first-child{margin-top:0}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:20px}
+.md li{margin:2px 0}
+.md code{font-size:12px}
+.busy{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:12px}
+.busy i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.busy i{animation:none}}
+
+.foot{max-width:1380px;margin:0 auto;padding:18px 20px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.foot a{color:inherit}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:8px;font-size:14px;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.toast,.drop,.grp>summary::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="in">
+    <a class="brand" href="#" id="home" aria-label="Integrated Temporal Network builder, start page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M16 3.5 A12.5 12.5 0 0 1 28.5 16" fill="none" stroke="#4B3FB5" stroke-width="3"/><circle cx="16" cy="16" r="7" fill="#438CEB"/></svg>
+      <span><b>Integrated Temporal Network builder</b><small>Time and order in one figure</small></span>
+    </a>
+    <nav class="steps" aria-label="Steps">
+      <button data-go="start" aria-current="step"><i>1</i><span class="lbl">Upload</span></button>
+      <button data-go="check" disabled><i>2</i><span class="lbl">Check</span></button>
+      <button data-go="explore" disabled><i>3</i><span class="lbl">Explore</span></button>
+    </nav>
+    <div class="bar-actions">
+      <a class="barlink" id="manual-link" href="../manual/index.html" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.2c1.9-.6 3.8-.4 5.5.9v9.2c-1.7-1.3-3.6-1.5-5.5-.9zM13.5 3.2c-1.9-.6-3.8-.4-5.5.9v9.2c1.7-1.3 3.6-1.5 5.5-.9z"/></svg><span class="lbl">Manual</span></a>
+      <button id="about-btn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 4.6v.4" stroke-linecap="round"/></svg><span class="lbl">About</span></button>
+      <button id="dl-tool" data-save hidden title="Save this tool as one HTML file that runs offline"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3.2-3.2L8 10l3.2-3.2M2.5 11.5v1.8h11v-1.8"/></svg><span class="lbl">Download tool</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Step 1: upload -->
+  <section class="stage" id="stage-start" aria-labelledby="st-title">
+    <div class="hero">
+      <p class="eyebrow">For coded learning and activity logs</p>
+      <h1 id="st-title" tabindex="-1">See how long, when and in what order</h1>
+      <p class="lede">Upload an episode log and get one network that shows how much time learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened. It works with any coded episodes, such as self-regulated learning, collaboration or clickstream events, over minutes, hours or days.</p>
+    </div>
+
+    <div class="start-grid">
+      <div class="drop" id="drop">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h-2a8 8 0 0 1-1-15.9A11 11 0 0 1 32.4 15 9 9 0 0 1 36 32.7"/><path d="M24 40V24m-6 6 6-6 6 6"/></svg>
+        <h2>Drop your log file here</h2>
+        <p class="hint">CSV, TSV or semicolon-separated text with a header row. The file is read in this browser tab and never uploaded.</p>
+        <div class="row">
+          <label class="filebtn primary btn-lg">Choose file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" aria-label="Choose a log file"></label>
+          <button class="btn-lg" id="paste-toggle" aria-expanded="false" aria-controls="paste">Paste rows</button>
+        </div>
+        <p class="or">No data yet? <button class="linkbtn" id="sample">Try the sample of 30 synthetic learners</button></p>
+        <p class="status err" id="start-msg" role="alert" hidden></p>
+        <div class="paste" id="paste" hidden>
+          <label for="data" class="hint">Paste rows copied from a spreadsheet or text file, header row first.</label>
+          <textarea id="data" spellcheck="false" placeholder="learner,behaviour,start,end&#10;S01,Planning,09:00:00,09:02:40&#10;S01,Monitoring,09:02:40,09:03:30"></textarea>
+          <div class="row"><button class="primary" id="check-paste">Check data</button><span class="hint" style="margin:0">or press Ctrl+Enter</span></div>
+        </div>
+      </div>
+
+      <div class="panel need">
+        <h2>What your file needs</h2>
+        <table>
+          <tr><th scope="row">learner</th><td>A pseudonymous ID<span>e.g. S01</span></td><td class="req">Required</td></tr>
+          <tr><th scope="row">behaviour</th><td>The code or behaviour<span>e.g. Planning, Debugging, Forum post</span></td><td class="req">Required</td></tr>
+          <tr><th scope="row">start</th><td>When the episode began<span>A number (minutes, seconds…), 12:30 (mm:ss), 09:12:30 or a date and time</span></td><td class="req">Required</td></tr>
+          <tr><th scope="row">end</th><td>When it ended<span>If missing, an episode lasts until the next one starts</span></td><td class="req">Optional</td></tr>
+        </table>
+        <p class="hint">Names such as <code>student_id</code>, <code>activity</code> or <code>timestamp</code> are recognised, and you can pick the columns yourself in the next step.</p>
+        <div class="row" data-save hidden><button id="dl-template">Download template</button><button id="dl-csv">Download sample log</button></div>
+      </div>
+    </div>
+
+    <div class="features" aria-label="What the figure shows">
+      <div class="panel feat">
+        <svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="12" cy="18" r="6" fill="#438CEB"/><circle cx="31" cy="16" r="11" fill="#438CEB"/></svg>
+        <b>Time spent</b><p>Disc area is the share of the time window spent in each behaviour.</p>
+      </div>
+      <div class="panel feat">
+        <svg viewBox="0 0 44 34" aria-hidden="true"><circle cx="22" cy="17" r="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M22.7 4A13 13 0 0 1 27.9 5.4L25.4 10.3A7.5 7.5 0 0 0 22.4 9.5ZM29.4 5.7A13.5 13.5 0 0 1 33.3 9.6L28.3 12.9A7.5 7.5 0 0 0 26.1 10.7ZM32.7 11.6A12 12 0 0 1 34 16.4L29.5 16.6A7.5 7.5 0 0 0 28.7 13.6ZM32.7 17.6A10.75 10.75 0 0 1 31.6 21.9L28.7 20.4A7.5 7.5 0 0 0 29.5 17.4ZM30.4 22.4A10 10 0 0 1 27.4 25.4L26.1 23.3A7.5 7.5 0 0 0 28.3 21.1ZM26.3 25.5A9.5 9.5 0 0 1 22.5 26.5L22.4 24.5A7.5 7.5 0 0 0 25.4 23.7ZM21.5 26.2A9.25 9.25 0 0 1 17.8 25.2L18.6 23.7A7.5 7.5 0 0 0 21.6 24.5ZM16.7 25.2A9.75 9.75 0 0 1 13.8 22.3L15.7 21.1A7.5 7.5 0 0 0 17.9 23.3ZM12.9 21.7A10.25 10.25 0 0 1 11.8 17.5L14.5 17.4A7.5 7.5 0 0 0 15.3 20.4ZM11 16.4A11 11 0 0 1 12.2 12L15.3 13.6A7.5 7.5 0 0 0 14.5 16.6ZM12.4 10.7A11.5 11.5 0 0 1 15.7 7.4L17.9 10.7A7.5 7.5 0 0 0 15.7 12.9ZM16.4 6.1A12.25 12.25 0 0 1 21.4 4.8L21.6 9.5A7.5 7.5 0 0 0 18.6 10.3Z" fill="#32670C"/><circle cx="22" cy="17" r="4" fill="#32670C"/><line x1="22" y1="3" x2="22" y2="0" stroke="currentColor" stroke-width="1.4"/></svg>
+        <b>When it happened</b><p>A clock ring of bars around each disc shows which part of the session it filled, with the start at the top.</p>
+      </div>
+      <div class="panel feat">
+        <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M5 24 Q22 4 35 17" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="3"/><polygon points="40,21 30,18 35,11" fill="currentColor" fill-opacity=".7"/></svg>
+        <b>What followed what</b><p>Arrows link each behaviour to the ones that came next, using ONA's moving window.</p>
+      </div>
+      <div class="panel feat">
+        <svg viewBox="0 0 44 32" aria-hidden="true"><line x1="3" y1="16" x2="37" y2="16" stroke="currentColor" stroke-opacity=".4"/><line x1="7" y1="16" x2="14" y2="16" stroke="#5A3FC0" stroke-width="3"/><line x1="17" y1="16" x2="25" y2="16" stroke="#B0489A" stroke-width="9"/><line x1="28" y1="16" x2="33" y2="16" stroke="#CC7612" stroke-width="4"/><polygon points="42,16 36,12 36,20" fill="currentColor" fill-opacity=".6"/></svg>
+        <b>When each link happened</b><p>Arrows swell in the time slices where the link occurred, coloured from early to late.</p>
+      </div>
+    </div>
+    <div class="panel offline" data-save hidden>
+      <div class="ico"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="22" height="15" rx="2"/><path d="M10 24h8M14 20v4M14 8.5v6.5m-3-3 3 3 3-3"/></svg>
+        <div><b>Run it on your own computer</b><p>Download the tool as a single HTML file and open it in any browser. It works without an internet connection and without installing anything; only the font falls back to your system font.</p></div></div>
+      <button id="dl-tool-2">Download tool (HTML)</button>
+    </div>
+    <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Nothing you load leaves your device. The page only fetches its font from Google Fonts. The optional AI reading sends a numeric summary of the figure, never your rows or learner IDs, and only when you ask. Use pseudonymous learner IDs with real student data.</span></p>
+  </section>
+
+  <!-- Step 2: check -->
+  <section class="stage" id="stage-check" aria-labelledby="ck-title" hidden>
+    <div class="stage-head">
+      <div>
+        <p class="eyebrow">Step 2 of 3</p>
+        <h1 id="ck-title" tabindex="-1">Check how your data was read</h1>
+        <p class="lede" id="src-name"></p>
+      </div>
+      <div class="row">
+        <button id="back">Choose another file</button>
+        <button class="primary btn-lg" id="build">Build network</button>
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+
+    <div class="check-grid">
+      <div class="panel">
+        <h2>Columns</h2>
+        <p class="hint" style="margin:0">Matched from your header row. Change any that are wrong.</p>
+        <div class="maps">
+          <label>Learner<select id="map-learner"></select></label>
+          <label>Behaviour<select id="map-behaviour"></select></label>
+          <label>Start<select id="map-start"></select></label>
+          <label><span>End <small>(optional)</small></span><select id="map-end"></select></label>
+          <label><span>Group <small>(optional)</small></span><select id="map-group"></select></label>
+        </div>
+        <label class="unitrow" id="unit-row" hidden>Plain numbers in the time columns are in
+          <select id="map-unit"><option value="min">minutes</option><option value="s">seconds</option><option value="ms">milliseconds</option><option value="h">hours</option></select></label>
+        <h2 style="margin-top:20px">First rows</h2>
+        <div class="tablewrap"><table class="pv" id="preview"></table></div>
+        <p class="hint" id="pv-note"></p>
+      </div>
+      <div class="ck-side">
+        <div class="panel">
+          <h2>Summary</h2>
+          <div class="tiles" id="tiles"></div>
+          <div class="codes-head"><h2 style="margin:16px 0 6px">Behaviours</h2><span><button class="linkbtn" id="codes-reset" hidden>Undo changes</button> <button class="linkbtn" id="codes-edit" aria-expanded="false" aria-controls="codes-box">Rename, merge or reorder</button></span></div>
+          <div class="chips" id="chips"></div>
+          <div id="codes-box" hidden>
+          <p class="hint" style="margin:0 0 8px">Rename a code, give two codes the same name to merge them, untick one to leave it out (its time then counts as uncoded), and use the arrows to set the order around the circle. Colours match the network.</p>
+          <ul class="codes" id="codes"></ul>
+          </div>
+          <p class="hint" id="codes-note"></p>
+        </div>
+        <div class="panel">
+          <h2>Before you build</h2>
+          <ul class="warns" id="warns"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="actions"><button class="primary btn-lg" id="build-2">Build network</button></div>
+  </section>
+
+  <!-- Step 3: explore -->
+  <section class="stage" id="stage-explore" aria-labelledby="ds-name" hidden>
+    <div class="toolbar">
+      <div class="ds">
+        <div class="title-row"><h1 id="ds-name" tabindex="-1">Network</h1><button class="icon-btn" id="rename" aria-label="Rename this dataset" title="Rename (the name appears on the figure)"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg></button></div>
+        <p class="lede" id="summary"></p>
+      </div>
+      <div class="row">
+        <button class="ghost" id="to-check">Edit data</button>
+        <button class="ghost" id="to-start">New file</button>
+        <details class="menu" id="export-menu"><summary>Export<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <div class="menu-pop">
+            <span id="exp-btns" hidden>
+              <button id="dl-png">Figure as PNG<small>For slides and documents</small></button>
+              <button id="dl-svg">Figure as SVG<small>Sharp at any size, for papers</small></button>
+              <button id="dl-num">Numbers as CSV<small>Behaviours and links in this window</small></button>
+            </span>
+            <button id="copy-cap">Copy caption<small>The settings a reader needs to interpret the figure</small></button>
+          </div>
+        </details>
+      </div>
+      <p class="note" id="exp-note">Checking whether saving files is available here…</p>
+    </div>
+
+    <div class="layout">
+      <section class="panel fig" aria-label="Network figure">
+        <div class="fighead">
+          <label class="grpsel" id="grp-wrap" hidden><span class="lbl">Learners</span><select id="grp" aria-label="Which learners to show"></select></label>
+          <div class="frames" id="frames" role="group" aria-label="Time frames"></div>
+          <details class="menu view" id="view-menu"><summary>View<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+            <div class="menu-pop">
+              <div class="arrows"><span class="lbl">Arrows</span><span role="group" aria-label="Arrow style" style="display:contents"><button data-e="swell">Timeline</button><button data-e="colour">Colour only</button></span></div>
+              <button id="kp" aria-pressed="false">Key points<small>Number the main findings on the figure (K)</small></button>
+              <button id="win-toggle" aria-pressed="false">Custom window<small>Drag to choose any stretch of the session (W)</small></button>
+            </div>
+          </details>
+        </div>
+        <div class="win" id="win" hidden>
+          <span>Window</span>
+          <div class="range2"><div class="act" id="act" aria-hidden="true"></div><div class="rt"><div class="rf" id="rfill"></div></div>
+            <input type="range" id="r0" min="0" max="60" step="1" value="0" aria-label="Window start">
+            <input type="range" id="r1" min="0" max="60" step="1" value="60" aria-label="Window end">
+          </div>
+          <span class="winlbl" id="winlbl">0′ – 60′</span>
+        </div>
+        <div class="figbox" id="figbox"><svg id="net" viewBox="0 0 800 740" role="img" aria-labelledby="net-t net-d"><title id="net-t">Integrated temporal network</title><desc id="net-d">Build a network to see it here.</desc></svg><div class="tipcard" id="tip" hidden></div></div>
+        <div class="compare" id="compare" hidden><p class="hint" id="cmp-note" style="margin:0"></p><div class="cmp-grid" id="cmp-grid"></div><div class="cmp-diff" id="cmp-diff"></div></div>
+        <p class="swipe">Swipe sideways to see the whole figure.</p>
+      </section>
+
+      <aside class="panel side" aria-label="Figure tools">
+        <div class="tabs" role="tablist" aria-label="Figure tools">
+          <button role="tab" id="tab-guide" aria-controls="pane-guide" aria-selected="true" data-tab="guide">Guide</button>
+          <button role="tab" id="tab-set" aria-controls="pane-set" aria-selected="false" tabindex="-1" data-tab="set">Settings</button>
+          <button role="tab" id="tab-det" aria-controls="pane-det" aria-selected="false" tabindex="-1" data-tab="det">Behaviour</button>
+          <button role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-tab="ai">AI reading</button>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="pane-guide" aria-labelledby="tab-guide">
+          <div class="lg" id="lg">
+            <svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="11" cy="17" r="6" fill="#438CEB"/><circle cx="28" cy="15" r="10" fill="#438CEB"/></svg>
+            <div><b>Disc size</b>: share of the window spent in the behaviour.<span class="long"> Area, not width, is proportional; the size key under the figure shows 10% and 25%.</span></div>
+            <svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="20" cy="16" r="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M20.7 3A13 13 0 0 1 25.9 4.4L23.4 9.3A7.5 7.5 0 0 0 20.4 8.5ZM27.4 4.7A13.5 13.5 0 0 1 31.3 8.6L26.3 11.9A7.5 7.5 0 0 0 24.1 9.7ZM30.7 10.6A12 12 0 0 1 32 15.4L27.5 15.6A7.5 7.5 0 0 0 26.7 12.6ZM30.7 16.6A10.75 10.75 0 0 1 29.6 20.9L26.7 19.4A7.5 7.5 0 0 0 27.5 16.4ZM28.4 21.4A10 10 0 0 1 25.4 24.4L24.1 22.3A7.5 7.5 0 0 0 26.3 20.1ZM24.3 24.5A9.5 9.5 0 0 1 20.5 25.5L20.4 23.5A7.5 7.5 0 0 0 23.4 22.7ZM19.5 25.2A9.25 9.25 0 0 1 15.8 24.2L16.6 22.7A7.5 7.5 0 0 0 19.6 23.5ZM14.7 24.2A9.75 9.75 0 0 1 11.8 21.3L13.7 20.1A7.5 7.5 0 0 0 15.9 22.3ZM10.9 20.7A10.25 10.25 0 0 1 9.8 16.5L12.5 16.4A7.5 7.5 0 0 0 13.3 19.4ZM9 15.4A11 11 0 0 1 10.2 11L13.3 12.6A7.5 7.5 0 0 0 12.5 15.6ZM10.4 9.7A11.5 11.5 0 0 1 13.7 6.4L15.9 9.7A7.5 7.5 0 0 0 13.7 11.9ZM14.4 5.1A12.25 12.25 0 0 1 19.4 3.8L19.6 8.5A7.5 7.5 0 0 0 16.6 9.3Z" fill="#32670C"/><circle cx="20" cy="16" r="4" fill="#32670C"/><line x1="20" y1="2" x2="20" y2="-1" stroke="currentColor" stroke-width="1.4"/></svg>
+            <div><b>Ring</b>: when it happened, read like a clock from the top.<span class="long"> <span id="lg-ring">one bar per 5-minute slice, read like a clock: 0′ at the top, then clockwise.</span></span></div>
+            <svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 22 Q20 4 32 16" fill="none" stroke="#B0489A" stroke-width="3"/><polygon points="36,20 27,17 32,11" fill="#B0489A"/></svg>
+            <div><b>Arrow A → B</b>: B followed A. <span id="lg-thick">Thickness = transitions per learner.</span><span class="long"> <span id="lg-arrow">B came right after A</span>. Click a disc to highlight only its links.</span></div>
+            <svg viewBox="0 0 40 30" aria-hidden="true"><circle cx="14" cy="18" r="7" fill="#32670C"/><path d="M19 13 C30 2 36 16 22 20" fill="none" stroke="#B0489A" stroke-width="2"/></svg>
+            <div><b>Loop</b>: the behaviour followed itself.</div>
+            <svg viewBox="0 0 40 30" aria-hidden="true" id="lg-edge-ico"></svg>
+            <div id="lg-edge"></div>
+          </div>
+          <div class="bar" id="lg-bar"></div>
+          <div class="barlbl"><span>Early</span><span id="lg-barmid">Arrow colour = minute of session</span><span>Late</span></div>
+          <div class="guide-foot">
+            <button class="linkbtn" id="lg-more" aria-expanded="false" aria-controls="lg" style="align-self:flex-start">Show full explanations</button>
+            <p class="hint keys">Point at an arrow or disc for details. Keys: <kbd>←</kbd> <kbd>→</kbd> frames, <kbd>Space</kbd> play, <kbd>K</kbd> key points, <kbd>W</kbd> custom window, <kbd>Esc</kbd> clear.</p>
+            <a class="sitelink" id="insights-link" href="../manual/insights.html" hidden>How to find insights in a figure &rarr;</a>
+            <p class="hint" style="margin:0">A descriptive figure. Differences between frames, windows or groups are exploratory; it runs no statistical tests.</p>
+          </div>
+        </div>
+
+        <div class="tabpanel ctl" role="tabpanel" id="pane-set" aria-labelledby="tab-set" hidden>
+          <details class="grp" open data-keys="window thick minShare">
+            <summary>Links</summary>
+            <div>
+              <label class="f"><span>Link window<small>B counts as following A when it comes within this many actions</small></span>
+                <select id="s-window"><option value="2">Next action</option><option value="3">Within 2</option><option value="4">Within 3</option><option value="5">Within 4</option><option value="6">Within 5</option></select></label>
+              <label class="f"><span>Arrow thickness</span>
+                <select id="s-thick"><option value="count">Transitions</option><option value="min">Minutes in B</option><option value="lift">Times more than chance</option></select></label>
+              <label class="f"><span>Hide weak links<small>Auto keeps the strongest links, twice as many as behaviours; or hide those below a share of the strongest</small></span>
+                <select id="s-min"><option value="-1">Auto</option><option value="0">Show all</option><option value="0.1">10%</option><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.5">50%</option></select></label>
+            </div>
+          </details>
+          <details class="grp" data-keys="scope minLearners loops merge stab">
+            <summary>More link options</summary>
+            <div>
+              <label class="f"><span>Values</span>
+                <select id="s-scope"><option value="avg">Per learner</option><option value="sum">Class total</option></select></label>
+              <label class="f"><span>Fewest learners per link<small>Hide links that only a few learners made</small></span>
+                <select id="s-minl"><option value="0">Any</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="-10">10% of learners</option><option value="-25">25% of learners</option></select></label>
+              <label class="check"><input type="checkbox" id="s-loops"><span>Show loops<small>A behaviour followed by itself</small></span></label>
+              <label class="check"><input type="checkbox" id="s-merge"><span>Merge back-to-back repeats<small>Collapse consecutive rows of the same behaviour into one episode</small></span></label>
+              <label class="check"><input type="checkbox" id="s-stab"><span>Check stability<small>Resample learners 200 times; links that do not hold up are drawn dashed with a hollow arrowhead</small></span></label>
+            </div>
+          </details>
+          <details class="grp" data-keys="sessionLen slice frame norm">
+            <summary>Time</summary>
+            <div>
+              <label class="check"><input type="checkbox" id="s-align"><span>Start each learner at 0′<small>Use each learner's first event as their time zero</small></span></label>
+              <label class="check"><input type="checkbox" id="s-norm"><span>Time as % of each session<small>Stretch each learner's session to 0–100%, so phases line up when sessions differ in length</small></span></label>
+              <label class="f"><span>Session length<small>Minutes, blank for automatic</small></span><input type="number" id="s-len" min="1" step="1" placeholder="Auto"></label>
+              <label class="f"><span>Clock-ring slice<small>Also the bin size of timeline arrows. Auto aims for about 12 bars.</small></span>
+                <select id="s-slice"><option value="0">Auto</option><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+              <label class="f"><span>Frame length<small>Auto aims for about 6 frames</small></span>
+                <select id="s-frame"><option value="0">Auto</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+            </div>
+          </details>
+          <details class="grp" data-keys="theme">
+            <summary>Display</summary>
+            <div>
+              <label class="f"><span>Theme</span>
+                <select id="s-theme"><option value="auto">Match device</option><option value="light">Paper</option><option value="dark">Screen</option></select></label>
+            </div>
+          </details>
+        </div>
+
+        <div class="tabpanel det" role="tabpanel" id="pane-det" aria-labelledby="tab-det" hidden><div id="det" aria-live="polite"></div></div>
+
+        <div class="tabpanel ai" role="tabpanel" id="pane-ai" aria-labelledby="tab-ai" hidden>
+          <p class="hint" style="margin:0 0 6px"><b>Beta.</b> Ask a language model for a first reading of the figure you are looking at. It gets the numbers behind this figure and its settings, never your rows or learner IDs. Treat the answer as a draft to check against the figure.</p>
+          <details class="grp" id="ai-cfg" open><summary id="ai-cfg-sum">Model</summary><div>
+          <label class="f"><span>Model provider</span>
+            <select id="ai-prov"><option value="anthropic">Claude (Anthropic API)</option><option value="openai">OpenAI-compatible API (OpenAI, OpenRouter, Groq…)</option><option value="local">Local model on this computer (Ollama, LM Studio)</option></select></label>
+          <label class="f" id="ai-url-row"><span>Endpoint<small>Base URL ending in /v1</small></span><input type="url" id="ai-url" spellcheck="false" autocomplete="off"></label>
+          <label class="f"><span>Model</span><input type="text" id="ai-model" list="ai-models" spellcheck="false" autocomplete="off"></label>
+          <datalist id="ai-models"></datalist>
+          <label class="f" id="ai-key-row"><span>API key<small id="ai-key-hint">Your own key; sent only to the provider</small></span><input type="password" id="ai-key" spellcheck="false" autocomplete="off" placeholder="Paste key"></label>
+          <label class="check" id="ai-remember-row"><input type="checkbox" id="ai-remember"><span>Remember the key on this device<small>Stored in this browser only. Leave off on shared computers.</small></span></label>
+          </div></details>
+          <label class="f"><span>About this data <small>Optional. What was logged and coded, e.g. “60-minute programming lab, SRL codes from screen recordings” or “2-week MOOC, clickstream events”</small></span><input type="text" id="ai-ctx" spellcheck="true" autocomplete="off"></label>
+          <label class="hint" for="ai-q" style="display:block;margin-top:10px">What are you looking for? <span class="m">(optional, but it keeps the reading focused)</span></label>
+          <textarea id="ai-q" spellcheck="true" placeholder="e.g. Do learners monitor before or after debugging, and does that change late in the session?"></textarea>
+          <div class="row"><button class="primary" id="ai-go">Read this figure</button><button id="ai-stop" hidden>Stop</button></div>
+          <p class="sendto" id="ai-sendto"></p>
+          <details id="ai-peek"><summary>See exactly what will be sent</summary><pre id="ai-preview"></pre></details>
+          <div class="busy" id="ai-busy" hidden><i></i><span>Reading the figure…</span></div>
+          <p class="status err" id="ai-err" role="alert" hidden></p>
+          <div class="ai-out" id="ai-out" hidden>
+            <p class="stale" id="ai-stale" hidden>The figure has changed since this reading. Run it again to match the current window and settings.</p>
+            <p class="meta" id="ai-meta"></p>
+            <div class="md" id="ai-text" aria-live="polite"></div>
+            <div class="row"><button id="ai-copy">Copy reading</button></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog class="about" id="about" aria-labelledby="about-t">
+  <button class="dlg-x" id="about-x" aria-label="Close">×</button>
+  <h2 id="about-t">About this tool</h2>
+  <p>The Integrated Temporal Network builder turns a coded episode log, such as self-regulated learning codes, collaboration moves or clickstream events, into one figure that shows how long learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened.</p>
+  <p>The link logic is adapted from ordered network analysis (ONA). This is a descriptive figure, not a full ONA: it does not normalise, reduce dimensions or test differences between groups. For statistical comparisons, run ONA itself.</p>
+  <h3>Your data</h3>
+  <p>Everything runs in your browser and the log you load is never uploaded. The page remembers your last log on this device so it is there next time; use pseudonymous learner IDs and clear it when you are done with real student data. The AI reading is off until you use it, and then sends only the numeric summary shown under “See exactly what will be sent”.</p>
+  <div class="row"><button id="clear">Clear saved data</button><button id="dl-tool-3" data-save hidden>Download tool (HTML)</button></div>
+  <h3>Cite</h3>
+  <p class="m">Withheld for blind review.</p>
+</dialog>
+
+<dialog class="about" id="save-dlg" aria-labelledby="save-t">
+  <button class="dlg-x" id="save-x" aria-label="Close">×</button>
+  <h2 id="save-t">Save the file</h2>
+  <p class="m">This page runs in a sandbox that blocks downloads, so the file is shown here instead.</p>
+  <div id="save-body"></div>
+</dialog>
+
+<footer class="foot">
+  <span><i>Integrated Temporal Network builder</i> [Web tool]. Code under the MIT licence.</span>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+// A copy of the page as served, taken before init touches the DOM, for "Download tool".
+var SELF=(function(){try{return '<!doctype html>\n'+document.documentElement.outerHTML+'\n';}catch(e){return '';}})();
+var PR='\u2032';
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function r1(x){return Math.round(x*10)/10;}
+function fmt(x){if(!isFinite(x))return '0';return Math.abs(x)>=100?String(Math.round(x)):r1(x).toFixed(1);}
+function fmtMin(t){var v=r1(t);return v%1===0?String(v):v.toFixed(1);}
+function unit(x,y){var l=Math.hypot(x,y)||1;return {x:x/l,y:y/l};}
+function f1(n){return (Math.round(n*10)/10).toString();}
+// Time is stored in minutes. Labels use one unit picked from the session length (TU, set in derive):
+// seconds up to 3 minutes, minutes up to 4 hours, then hours, then days. A 60-minute session reads exactly as before.
+var LADDER=[0.25,0.5,1,2,5,10,15,20,30,60,120,180,240,360,720,1440,2880,4320,10080,20160,43200];
+function nice(x){for(var i=0;i<LADDER.length;i++)if(LADDER[i]>=x-1e-9)return LADDER[i];return LADDER[LADDER.length-1];}
+function timeUnit(L){return L<=3?{k:'s',f:1/60}:L<=240?{k:'min',f:1}:L<=4320?{k:'h',f:60}:{k:'d',f:1440};}
+var TU={k:'min',f:1};
+function tnum(m,u){u=u||TU;var v=m/u.f;return u.k==='s'?String(Math.round(v)):fmtMin(v);}  // pct: % of each learner's session
+function tsuf(u){u=u||TU;return u.k==='min'?'′':u.k==='pct'?'%':u.k;}
+function tp(m,u){return tnum(m,u)+tsuf(u);}                     // a point in the session: 15′, 90s, 1.5h, 3d
+function tr(a,b,u){return tnum(a,u)+'–'+tnum(b,u)+tsuf(u);}  // a span of the session: 10–20′
+function af(){return TU.k==='s'?1/60:TU.k==='min'||TU.k==='pct'?1:60;}         // amounts of time: seconds, minutes, or hours for long sessions
+function au(){return TU.k==='s'?'s':TU.k==='min'?'min':TU.k==='pct'?'% of session':'h';}
+function ta(m){return TU.k==='pct'?fmt(m)+'% of session':fmt(m/af())+' '+au();}
+function fw(w){return S.thick==='min'?fmt(w/af()):fmt(w);}   // a link weight in the unit the legend states
+function td(m){return TU.k==='pct'?fmtMin(m)+'%':m<1?Math.round(m*60)+'-s':m<60?fmtMin(m)+'-min':m<1440?fmtMin(m/60)+'-h':fmtMin(m/1440)+'-day';}
+function lenLbl(m){return TU.k==='pct'?fmtMin(m)+'%':m<1?Math.round(m*60)+' s':m<60?fmtMin(m)+' min':m<1440?fmtMin(m/60)+' h':fmtMin(m/1440)+(m===1440?' day':' days');}
+function tword(){return {s:'second',min:'minute',h:'hour',d:'day',pct:'percent'}[TU.k];}
+function when(m){if(TU.k==='pct')return 'around '+Math.round(m)+'% of the session';return 'around '+tword()+' '+(TU.k==='s'?Math.round(m*60):TU.k==='min'?Math.round(m):fmtMin(m/TU.f));}
+
+var ALIASES={learner:['learner','student','student_id','studentid','learner_id','learnerid','user','user_id','userid','participant','participant_id','id'],behaviour:['behaviour','behavior','activity','action','code','state','event','event_type','behaviour_code','behavior_code'],start:['start','start_time','starttime','begin','begin_time','timestamp','time','start_min','onset','start_s','start_sec','start_secs','start_seconds','start_ms','start_h','time_s','time_sec','time_ms','timestamp_s','timestamp_ms','onset_s','onset_ms'],end:['end','end_time','endtime','stop','stop_time','finish','end_min','offset','end_s','end_sec','end_secs','end_seconds','end_ms','end_h','offset_s','offset_ms'],group:['group','group_id','groupid','condition','cohort','class','class_id','section','team','team_id','cluster','arm','treatment']};
+var DEF={sessionLen:0,slice:0,frame:0,window:2,thick:'count',scope:'avg',edgeStyle:'swell',notes:false,minShare:-1,minLearners:0,stab:false,loops:true,merge:false,align:true,norm:false,theme:'auto'};
+// Node colours avoid the violet-magenta-amber hues reserved for time. The first five pass the colour-vision
+// checks for every pair in both themes; slots 6-10 lean on the always-visible labels.
+var NODE_LIGHT=['#438CEB','#9A8F14','#32670C','#225B8D','#17C8B7','#61B1E6','#009AB0','#7F6B00','#2E9052','#92B824'];
+var NODE_DARK=['#4392F7','#AC9017','#426E2A','#30629D','#15A194','#4495EA','#16A4B5','#826E04','#36AC62','#578C19'];
+var RAMP_LIGHT=['#5A3FC0','#B0489A','#CC7612'];
+var RAMP_DARK=['#9A86FF','#E36CC0','#FFB24D'];
+var BAR=16; // longest clock-ring bar (px)
+
+var S=Object.assign({},DEF);
+var P=null,D=null,view={t0:0,t1:60,frame:-1},selected=null,downloads=null,playTimer=null,lastC=null,EDGE={},ACT=null,hoverKey=null,dsName='';
+
+function load(k){try{var v=localStorage.getItem(k);return v==null?null:JSON.parse(v);}catch(e){return null;}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+function hexRgb(h){h=String(h).trim().replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);if(isNaN(n))return [128,128,128];return [(n>>16)&255,(n>>8)&255,n&255];}
+function lum(h){var c=hexRgb(h);return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;}
+function mix(a,b,t){var x=hexRgb(a),y=hexRgb(b);return '#'+[0,1,2].map(function(i){var v=Math.round(x[i]+(y[i]-x[i])*t);return ('0'+v.toString(16)).slice(-2);}).join('');}
+function ramp(u,st){u=clamp(isFinite(u)?u:0,0,1);return u<0.5?mix(st[0],st[1],u*2):mix(st[1],st[2],(u-0.5)*2);}
+function tokens(){var cs=getComputedStyle(document.documentElement);function g(n){return cs.getPropertyValue(n).trim()||'#888888';}var t={bg:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),track:g('--track')};t.dark=lum(t.bg)<0.35;t.pal=t.dark?NODE_DARK:NODE_LIGHT;t.ramp=t.dark?RAMP_DARK:RAMP_LIGHT;return t;}
+
+/* ---------- parsing ---------- */
+function splitRow(line,d){var out=[],cur='',q=false;for(var i=0;i<line.length;i++){var c=line[i];if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else{if(c==='"')q=true;else if(c===d){out.push(cur);cur='';}else cur+=c;}}out.push(cur);return out.map(function(s){return s.trim();});}
+function normH(h){return h.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');}
+function parseTime(v){v=(v||'').trim();if(v==='')return null;
+  if(/^-?\d+(\.\d+)?$/.test(v))return {min:parseFloat(v),clock:false,num:true};
+  var m=v.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?$/);
+  if(m){if(m[3]!==undefined)return {min:(+m[1])*60+(+m[2])+(+m[3])/60,clock:true};return {min:(+m[1])+(+m[2])/60,clock:false};}
+  var d=Date.parse(v);if(!isNaN(d))return {min:d/60000,clock:true};return null;}
+var ROLES=['learner','behaviour','start','end','group'],TWO_PART=/^\d{1,2}:\d{1,2}$/;
+// readTable splits the text into a header and rows; autoMap guesses which column plays which role;
+// parseRows reads episodes with a given column map (from autoMap or from the Check step).
+function readTable(text){
+  var raw=String(text||'').replace(/\r/g,'').split('\n'),lines=[],nums=[];
+  raw.forEach(function(l,i){if(l.trim()!==''){lines.push(l);nums.push(i+1);}});
+  if(lines.length<2)return {error:'The log needs a header row and at least one data row.'};
+  var head=lines[0],delim=[',','\t',';'].reduce(function(a,b){return head.split(b).length>head.split(a).length?b:a;},',');
+  var names=splitRow(head,delim);
+  return {delim:delim,names:names,hdr:names.map(normH),rows:lines.slice(1).map(function(l){return splitRow(l,delim);}),nums:nums.slice(1)};}
+// Exact names first, then likely names (e.g. discourse_code, event_type, start_sec), never reusing a column.
+var FUZZY={learner:/(^|_)(learner|student|pupil|user|participant|person|subject|actor|pid|uid)(_|$)/,behaviour:/(behav|activit|action|code|state|event|categor|label|move|kind|type)/,
+  end:/(^|_)(end|stop|finish|offset|until)(_|$)/,start:/(start|begin|onset|timestamp|time|date)/,group:/(^|_)(group|condition|cohort|class|section|team|cluster|arm|treatment)(_|$)/};
+function autoMap(hdr){var idx={},used={};
+  ROLES.forEach(function(k){var i=hdr.findIndex(function(h){return ALIASES[k].indexOf(h)>=0;});idx[k]=i;if(i>=0)used[i]=1;});
+  ['learner','behaviour','end','start','group'].forEach(function(k){if(idx[k]>=0)return;
+    var i=hdr.findIndex(function(h,j){return !used[j]&&FUZZY[k].test(h)&&!(k==='start'&&FUZZY.end.test(h))&&!(k==='behaviour'&&/(time|date|_id$)/.test(h));});idx[k]=i;if(i>=0)used[i]=1;});
+  return idx;}
+function rowOk(r,idx){return !!(r[idx.learner]&&r[idx.behaviour]&&parseTime(r[idx.start]));}
+// Plain numbers in the time columns can be minutes, seconds, milliseconds or hours. guessUnit reads very large
+// values as Unix timestamps (seconds or milliseconds); the Check step lets the user change it.
+var NUM_UNITS={min:1,s:1/60,ms:1/60000,h:60},UNIT_NAME={min:'minutes',s:'seconds',ms:'milliseconds',h:'hours'};
+function guessUnit(tb,idx){var mx=0;if(!(idx.start>=0))return 'min';
+  var h=tb.hdr[idx.start]||'';if(/(^|_)(ms|msec|millis|milliseconds)$/.test(h))return 'ms';if(/(^|_)(s|sec|secs|seconds)$/.test(h))return 's';if(/(^|_)(h|hr|hrs|hours)$/.test(h))return 'h';if(/(^|_)(min|mins|minutes)$/.test(h))return 'min';tb.rows.forEach(function(r){var v=(r[idx.start]||'').trim();if(/^-?\d+(\.\d+)?$/.test(v))mx=Math.max(mx,Math.abs(+v));});return mx>1e11?'ms':mx>1e8?'s':'min';}
+function parseRows(tb,idx,unit){var uf=NUM_UNITS[unit]||1,nums=0;
+  // Scaled plain numbers beyond a year of minutes are timestamps, so they are treated like clock times.
+  function scale(t){if(!t||!t.num)return t;nums++;var m=t.min*uf;return {min:m,clock:Math.abs(m)>525600};}
+  var miss=['learner','behaviour','start'].filter(function(k){return !(idx[k]>=0);});
+  if(miss.length)return {error:'Missing column'+(miss.length>1?'s':'')+': '+miss.join(', ')+'. Choose which column holds '+(miss.length>1?'each':'it')+' below (end is optional).'};
+  var used={};for(var q=0;q<ROLES.length;q++){var k=ROLES[q],c=idx[k];if(!(c>=0))continue;if(used[c])return {error:'The same column is chosen for '+used[c]+' and '+k+'. Each needs its own column.'};used[c]=k;}
+  var hasEnd=idx.end>=0,hasGroup=idx.group>=0,gMap=Object.create(null),gNames=[],lg=[],gConf=0,ev=[],skipped=0,clock=false,bMap=Object.create(null),bNames=[],counts=[],lMap=Object.create(null),lNames=[],bad=[],two=0,neg=0;
+  tb.rows.forEach(function(r,i){var l=r[idx.learner],b=r[idx.behaviour],sv=r[idx.start]||'',evv=hasEnd?(r[idx.end]||''):'',s=scale(parseTime(sv)),e=hasEnd?scale(parseTime(evv)):null;
+    if(!l||!b||!s){skipped++;if(bad.length<3)bad.push(tb.nums[i]);return;}
+    if(TWO_PART.test(sv.trim())||TWO_PART.test(evv.trim()))two++;
+    if(s.clock)clock=true;var key=b.toLowerCase();
+    if(!(key in bMap)){bMap[key]=bNames.length;bNames.push(b);counts.push(0);}
+    counts[bMap[key]]++;
+    if(!(l in lMap)){lMap[l]=lNames.length;lNames.push(l);}
+    if(hasGroup){var gv=(r[idx.group]||'').trim()||'(no group)';if(!(gv in gMap)){gMap[gv]=gNames.length;gNames.push(gv);}if(lg[lMap[l]]==null)lg[lMap[l]]=gMap[gv];else if(lg[lMap[l]]!==gMap[gv])gConf++;}
+    if(e&&e.min<s.min)neg++;
+    ev.push({l:lMap[l],b:bMap[key],s:s.min,e:e?e.min:null});});
+  if(!ev.length)return {error:'None of the rows could be read. Check that start times are minutes, mm:ss or hh:mm:ss.'};
+  return {ev:ev,behaviours:bNames,counts:counts,learners:lNames,clock:clock,skipped:skipped,bad:bad,hasEnd:hasEnd,rows:tb.rows.length,two:two,neg:neg,nums:nums,unit:unit||'min',groups:hasGroup?gNames:null,lgroup:hasGroup?lg:null,gConf:gConf};}
+function parseLog(text,idx,unit){var tb=readTable(text);if(tb.error)return tb;idx=idx||autoMap(tb.hdr);return parseRows(tb,idx,unit||guessUnit(tb,idx));}
+
+/* ---------- derive ---------- */
+function derive(){
+  var seqs=P.learners.map(function(){return [];});
+  P.ev.forEach(function(e){seqs[e.l].push({b:e.b,s:e.s,e:e.e});});
+  var filled=P.prefilled||0;
+  seqs.forEach(function(q){q.sort(function(a,b){return a.s-b.s;});for(var i=0;i<q.length;i++){var x=q[i];if(x.e==null||x.e<x.s){x.e=i+1<q.length?Math.max(x.s,q[i+1].s):x.s;filled++;}}});
+  if(S.align){seqs.forEach(function(q){if(!q.length)return;var o=q[0].s;q.forEach(function(x){x.s-=o;x.e-=o;});});}
+  else{var mn=Infinity;seqs.forEach(function(q){if(q.length)mn=Math.min(mn,q[0].s);});if(P.clock||mn<0){seqs.forEach(function(q){q.forEach(function(x){x.s-=mn;x.e-=mn;});});}}
+  if(S.merge){seqs=seqs.map(function(q){var out=[];q.forEach(function(x){var last=out[out.length-1];if(last&&last.b===x.b){last.e=Math.max(last.e,x.e);}else out.push({b:x.b,s:x.s,e:x.e});});return out;});}
+  // Normalised time: each learner's session runs from their first start to their last end, stretched to 0–100 (%).
+  if(S.norm){seqs.forEach(function(q){if(!q.length)return;var st=q[0].s,en=st;q.forEach(function(x){en=Math.max(en,x.e,x.s);});var k=en>st?100/(en-st):0;q.forEach(function(x){x.s=(x.s-st)*k;x.e=(x.e-st)*k;});});}
+  var maxEnd=0;seqs.forEach(function(q){q.forEach(function(x){maxEnd=Math.max(maxEnd,x.e,x.s);});});
+  // Slice and frame lengths follow the session: about 12 clock-ring bars and 6 frames unless the user picks sizes that still fit.
+  var sLen=S.norm?100:S.sessionLen,raw=sLen>0?sLen:Math.max(maxEnd,1e-6),okS=S.slice>0&&raw/S.slice>=1&&raw/S.slice<=144,sl=okS?S.slice:nice(raw/12);
+  // The session ends at the last episode, rounded up to a fine step (about 1/60 of it), so no invented uncoded time; the last slice may be partial.
+  var g=Math.min(sl,nice(raw/60)),L=sLen>0?sLen:Math.max(sl,Math.ceil((maxEnd-1e-9)/g)*g),okF=S.frame>0&&L/S.frame>=1&&L/S.frame<=24,fr=okF?S.frame:nice(L/6);
+  var links=[],W=Math.max(2,S.window|0);
+  seqs.forEach(function(q,li){for(var i=1;i<q.length;i++){for(var j=i-1;j>=Math.max(0,i-(W-1));j--){links.push({f:q[j].b,t:q[i].b,time:q[i].s,dur:Math.max(0,q[i].e-q[i].s),l:li});}}});
+  D={seqs:seqs,links:links,L:L,sl:sl,fr:fr,filled:filled};TU=S.norm?{k:'pct',f:1}:timeUnit(L);}
+
+function ov(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c));}
+// compute(t0, t1, wts, o): the numbers behind one figure. wts weights each learner (null = everyone once; 0/1 picks a
+// group; counts above 1 come from bootstrap resamples). o.thr fixes the link threshold (used for group comparison).
+function compute(t0,t1,wts,o){o=o||{};
+  var nAll=P.learners.length,n=0,li;for(li=0;li<nAll;li++)n+=wts?wts[li]:1;
+  var div=S.scope==='avg'?(n||1):1,B=P.behaviours.length,L=D.L,sl=D.sl,NS=Math.ceil(L/sl-1e-9);
+  var mins=new Array(B).fill(0),slc=[],shr=[],lb=[];
+  for(var b=0;b<B;b++){slc.push(new Array(NS).fill(0));shr.push(new Array(NS).fill(0));lb.push({});}
+  D.seqs.forEach(function(q,li){var m=wts?wts[li]:1;if(!m)return;q.forEach(function(x){var ox=ov(x.s,x.e,t0,t1);mins[x.b]+=ox*m;if(ox>0)lb[x.b][li]=1;
+    var k0=Math.max(0,Math.floor(x.s/sl)),k1=Math.min(NS-1,Math.floor((x.e-1e-9)/sl));
+    for(var k=k0;k<=k1;k++){slc[x.b][k]+=m*ov(x.s,x.e,k*sl,Math.min((k+1)*sl,L));}});});
+  for(b=0;b<B;b++){for(var k=0;k<NS;k++){var len=Math.min((k+1)*sl,L)-k*sl;shr[b][k]=len>0&&n>0?slc[b][k]/(len*n):0;slc[b][k]/=div;}mins[b]/=div;}
+  var lift=S.thick==='lift',nb=Math.max(1,Math.ceil((t1-t0)/sl-1e-9)),agg={},keys=[];
+  D.links.forEach(function(k){var m=wts?wts[k.l]:1;if(!m)return;var inWin=k.time>=t0&&(k.time<t1||(t1>=L&&k.time<=t1));if(!inWin)return;if(!S.loops&&k.f===k.t)return;
+    var w=(S.thick==='min'?k.dur:1)*m,key=k.f+'>'+k.t,a=agg[key];
+    if(!a){a=agg[key]={f:k.f,t:k.t,w:0,tw:0,ls:{},bins:new Array(nb).fill(0)};keys.push(key);}
+    a.w+=w;a.tw+=w*k.time;a.ls[k.l]=1;a.bins[Math.min(nb-1,Math.max(0,Math.floor((k.time-t0)/sl)))]+=w;});
+  var edges=keys.map(function(key){var a=agg[key];return {f:a.f,t:a.t,w:a.w/div,cnt:a.w,nl:Object.keys(a.ls).length,mean:a.w>0?a.tw/a.w:(t0+t1)/2,bins:a.bins.map(function(v){return v/div;})};}).filter(function(e){return e.w>0;});
+  // Times more than chance (observed ÷ expected): how much more often B followed A than if order did not matter, given how
+  // often each code appears as a ground and as a response. Pairs seen fewer than LIFT_MIN times, or not above chance, are left out.
+  var cand=edges.length;
+  if(lift){var tot=0,out={},inn={};edges.forEach(function(e){tot+=e.cnt;out[e.f]=(out[e.f]||0)+e.cnt;inn[e.t]=(inn[e.t]||0)+e.cnt;});
+    edges.forEach(function(e){e.exp=tot>0?out[e.f]*inn[e.t]/tot:0;e.w=e.exp>0?e.cnt/e.exp:0;});
+    edges=edges.filter(function(e){return e.cnt>=LIFT_MIN&&e.w>1;});}
+  var maxW=edges.reduce(function(m,e){return Math.max(m,e.w);},0);
+  // Hide weak links: Auto keeps the 2×B strongest (at least 6, ties kept) so dense logs stay readable, and links made by too
+  // few learners can be hidden. The figure footer always says how many links are hidden and why.
+  var minL=S.minLearners>0?S.minLearners:S.minLearners<0?Math.ceil(-S.minLearners/100*n):0,elig=minL>1?edges.filter(function(e){return e.nl>=minL;}):edges;
+  var thr=o.thr!=null?o.thr:S.minShare>0?S.minShare*maxW:0,K=Math.max(6,2*B);
+  if(o.thr==null&&S.minShare<0&&elig.length>K){var ws=elig.map(function(e){return e.w;}).sort(function(a,b){return b-a;});thr=ws[K-1];}
+  var shown=elig.filter(function(e){return e.w>=thr;});
+  return {t0:t0,t1:t1,n:n,div:div,B:B,L:L,sl:sl,NS:NS,nb:nb,mins:mins,slc:slc,shr:shr,edges:edges,shown:shown,maxW:maxW,thr:thr,minL:minL,cand:cand,lift:lift,
+    nlb:lb.map(function(x){return Object.keys(x).length;})};}
+var LIFT_MIN=5,STAB_HOLD=0.8;
+
+// Stability: resample the learners with replacement, rebuild the numbers, and count how often each shown link is shown
+// again under the same rules. Seeded, so the same data and settings always give the same answer.
+function stability(c,base){var n=P.learners.length,mem=[],i;for(i=0;i<n;i++)if(!base||base[i])mem.push(i);c.stab=null;if(mem.length<3||!c.shown.length)return;
+  var Bn=D.links.length>60000?50:D.links.length>15000?100:200,rnd=mulberry32(20261007),keys=c.shown.map(function(e){return e.f+'>'+e.t;}),hit={},vals={};
+  keys.forEach(function(k){hit[k]=0;vals[k]=[];});
+  for(var r=0;r<Bn;r++){var w=new Array(n).fill(0);for(var j=0;j<mem.length;j++)w[mem[Math.floor(rnd()*mem.length)]]++;
+    var cb=compute(c.t0,c.t1,w),sw={},ew={};cb.shown.forEach(function(e){sw[e.f+'>'+e.t]=1;});cb.edges.forEach(function(e){ew[e.f+'>'+e.t]=e.w;});
+    keys.forEach(function(k){if(sw[k])hit[k]++;vals[k].push(ew[k]||0);});}
+  var map={},held=0;keys.forEach(function(k){var v=vals[k].sort(function(a,b){return a-b;}),pr=hit[k]/Bn;map[k]={p:pr,lo:v[Math.floor(0.05*(Bn-1))],hi:v[Math.ceil(0.95*(Bn-1))]};if(pr>=STAB_HOLD)held++;});
+  c.stab={B:Bn,map:map,held:held,total:keys.length};}
+function unstable(c,k){return !!(c.stab&&c.stab.map[k]&&c.stab.map[k].p<STAB_HOLD);}
+function stabNote(c){var s=c.stab;return 'Stability: '+s.held+' of '+plural(s.total,'shown link')+' hold up in at least '+Math.round(STAB_HOLD*100)+'% of '+s.B+' resamples of learners'+(s.total>s.held?'; dashed links with hollow arrowheads do not':'')+'.';}
+function arrowHead(pts,col,op,un,T){return un?'<polygon points="'+pts+'" fill="'+T.bg+'" stroke="'+col+'" stroke-width="1.4" stroke-opacity="'+Math.max(0.6,op).toFixed(2)+'"/>':'<polygon points="'+pts+'" fill="'+col+'" fill-opacity="'+op.toFixed(2)+'"/>';}
+// One sentence on hidden links, for the figure footer, the caption and the AI summary.
+function linkNote(c){var hid=c.edges.length-c.shown.length,why=[],pre=c.lift?'Links count only when seen at least '+LIFT_MIN+' times and more often than chance ('+c.edges.length+' of '+c.cand+' pairs). ':'';
+  if(!hid)return pre+'All '+plural(c.edges.length,'link')+' are shown.';
+  if(c.thr>0)why.push('below '+fw(c.thr)+' '+unitLabel());if(c.minL>1)why.push('made by fewer than '+c.minL+' learners');
+  if(c.thr>0&&S.minShare<0&&c.minL<=1)return pre+'Showing the '+c.shown.length+' strongest of '+c.edges.length+' links; '+hid+' weaker '+(hid===1?'link is':'links are')+' hidden (below '+fw(c.thr)+' '+unitLabel()+').';
+  return pre+'Showing '+c.shown.length+' of '+c.edges.length+' links; '+hid+' hidden ('+why.join(', or ')+').';}
+
+/* ---------- figure ---------- */
+function qpt(a,q,b,t){var u=1-t;return {x:u*u*a.x+2*u*t*q.x+t*t*b.x,y:u*u*a.y+2*u*t*q.y+t*t*b.y};}
+function cpt(a,c1,c2,b,t){var u=1-t;return {x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y};}
+function swellSegs(bins,c,maxBin,T,at,op){var out='',so=op==null?'':' stroke-opacity="'+op.toFixed(2)+'"';bins.forEach(function(v,i){if(v<=0||v<0.12*(maxBin||1))return;var ta=(i+0.1)/c.nb,tb=(i+0.9)/c.nb,pts=[];for(var k=0;k<=6;k++)pts.push(at(ta+(tb-ta)*k/6));
+  var mid=Math.min(c.t1,c.t0+(i+0.5)*c.sl);out+='<polyline points="'+ptsStr(pts)+'" fill="none" stroke="'+ramp(mid/c.L,T.ramp)+'" stroke-width="'+f1(2+10*v/(maxBin||1))+'"'+so+' stroke-linecap="butt"><title>'+tr(c.t0+i*c.sl,Math.min(c.t1,c.t0+(i+1)*c.sl))+': '+fw(v)+'</title></polyline>';});return out;}
+function polar(cx,cy,r,deg){var a=deg*Math.PI/180;return {x:cx+r*Math.sin(a),y:cy-r*Math.cos(a)};}
+function arcPath(cx,cy,r,a0,a1){var p0=polar(cx,cy,r,a0),p1=polar(cx,cy,r,a1);return 'M'+f1(p0.x)+' '+f1(p0.y)+' A'+f1(r)+' '+f1(r)+' 0 '+((a1-a0)>180?1:0)+' 1 '+f1(p1.x)+' '+f1(p1.y);}
+function ptsStr(arr){return arr.map(function(p){return f1(p.x)+','+f1(p.y);}).join(' ');}
+
+function rMaxOf(B){var R=B<=2?165:212;return Math.min(92,0.88*R*Math.sin(Math.PI/Math.max(B,3)));}
+function layoutNodes(c,T){
+  var B=c.B,cx=400,cy=372,R=B<=2?165:212,avg=S.scope==='avg',cap=(c.t1-c.t0)*(avg?1:c.n),rMax=rMaxOf(B);
+  return P.behaviours.map(function(name,i){var a=B===1?-Math.PI/2:-Math.PI/2+2*Math.PI*i/B,x=B===1?cx:cx+R*Math.cos(a),y=B===1?cy:cy+R*Math.sin(a);
+    var share=cap>0?c.mins[i]/cap:0,r=Math.max(3,rMax*Math.sqrt(clamp(share,0,1))),r0=r+5;
+    // r0 = baseline of the clock bars, ro = outer edge of the longest possible bar
+    return {i:i,name:name,a:a,x:x,y:y,r:r,r0:r0,ro:r0+BAR+1,share:share,color:T.pal[i%T.pal.length],above:Math.sin(a)<0.25,side:B>2&&Math.abs(Math.cos(a))>0.55};});}
+
+function edgeGeom(A,C,al){var dx=C.x-A.x,dy=C.y-A.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,off=Math.min(58,0.16*len);
+  var Q={x:(A.x+C.x)/2+nx*off,y:(A.y+C.y)/2+ny*off},u=unit(Q.x-A.x,Q.y-A.y),v=unit(Q.x-C.x,Q.y-C.y);
+  var s={x:A.x+u.x*(A.ro+3),y:A.y+u.y*(A.ro+3)},tip={x:C.x+v.x*(C.ro+3),y:C.y+v.y*(C.ro+3)};
+  return {s:s,q:Q,e:{x:tip.x+v.x*al*0.85,y:tip.y+v.y*al*0.85},tip:tip,bb:{x:tip.x+v.x*al,y:tip.y+v.y*al},p:{x:-v.y,y:v.x}};}
+function arrowPts(g,hw){return ptsStr([g.tip,{x:g.bb.x+g.p.x*hw,y:g.bb.y+g.p.y*hw},{x:g.bb.x-g.p.x*hw,y:g.bb.y-g.p.y*hw}]);}
+function loopGeom(nd,B,al){var a=nd.a,ca=Math.cos(a),la;
+  if(B===1)la=0.9;else if(nd.side)la=ca>=0?-1.05:Math.PI+1.05;else if(nd.above&&Math.abs(ca)<0.35)la=a+1.3;else if(nd.above)la=a+(ca>=0?0.5:-0.5);else la=ca>=0?a-0.85:a+0.85;
+  var d1=0.42,d2=0.64,rc=nd.ro+44;function at(r,ang){return {x:nd.x+r*Math.cos(ang),y:nd.y+r*Math.sin(ang)};}
+  var s=at(nd.ro+1,la-d1),c1=at(rc,la-d2),c2=at(rc,la+d2),tip=at(nd.ro+2,la+d1),v=unit(c2.x-tip.x,c2.y-tip.y);
+  return {s:s,c1:c1,c2:c2,tip:tip,e:{x:tip.x+v.x*al*0.85,y:tip.y+v.y*al*0.85},bb:{x:tip.x+v.x*al,y:tip.y+v.y*al},p:{x:-v.y,y:v.x}};}
+
+function unitLabel(){return S.thick==='lift'?'times chance':(S.thick==='count'?'transitions':au()+' in B')+(S.scope==='avg'?' per learner':'');}
+
+function sectorPath(cx,cy,r1,r2,a0,a1){var p1=polar(cx,cy,r2,a0),p2=polar(cx,cy,r2,a1),p3=polar(cx,cy,r1,a1),p4=polar(cx,cy,r1,a0),lg=(a1-a0)>180?1:0;
+  return 'M'+f1(p1.x)+' '+f1(p1.y)+' A'+f1(r2)+' '+f1(r2)+' 0 '+lg+' 1 '+f1(p2.x)+' '+f1(p2.y)+' L'+f1(p3.x)+' '+f1(p3.y)+' A'+f1(r1)+' '+f1(r1)+' 0 '+lg+' 0 '+f1(p4.x)+' '+f1(p4.y)+'Z';}
+function wrapText(s,max){var out=[],cur='';String(s).split(' ').forEach(function(w){if(cur&&(cur+' '+w).length>max){out.push(cur);cur=w;}else cur=cur?cur+' '+w:w;});if(cur)out.push(cur);return out;}
+// Splits a name into two lines at the space nearest its middle.
+function splitName(s){var best=-1,mid=s.length/2;for(var i=0;i<s.length;i++)if(s.charAt(i)===' '&&(best<0||Math.abs(i-mid)<Math.abs(best-mid)))best=i;return best<0?[s]:[s.slice(0,best),s.slice(best+1)];}
+function haloText(T,x,y,size,weight,fill,anchor,str){var a='<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="'+anchor+'" font-size="'+size+'"'+(weight?' font-weight="'+weight+'"':'');
+  return '<g fill="'+T.bg+'" stroke="'+T.bg+'" stroke-width="4" stroke-linejoin="round">'+a+'>'+esc(str)+'</text></g>'+a+' fill="'+fill+'">'+esc(str)+'</text>';}
+function peakSlice(c,b){var pk=-1,pv=0;for(var k=0;k<c.NS;k++){var s0=k*c.sl,s1=Math.min((k+1)*c.sl,c.L);if(s1<=c.t0||s0>=c.t1)continue;if(c.shr[b][k]>pv){pv=c.shr[b][k];pk=k;}}
+  return pk<0?null:tr(pk*c.sl,Math.min((pk+1)*c.sl,c.L));}
+
+function figureMarkup(c,opt){opt=opt||{};
+  var T=tokens(),nodes=layoutNodes(c,T),B=c.B,L=c.L,t0=c.t0,t1=c.t1,win=t1-t0,avg=S.scope==='avg',W=800;
+  var FONT="'Source Sans 3', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"; // quoted: a family name ending in a digit is otherwise invalid and SVG viewers fall back to serif
+  var shown=c.shown,maxW=opt.maxW||shown.reduce(function(m,e){return Math.max(m,e.w);},0)||1;
+  var maxBin=opt.maxBin!=null?opt.maxBin:shown.reduce(function(m,e){return Math.max(m,Math.max.apply(null,e.bins));},0);
+  var foc=!opt.static&&selected!=null&&selected<B?selected:null;
+  function dimmed(e){return foc!=null&&e.f!==foc&&e.t!==foc;}
+  var o=[];if(!opt.static)EDGE={};
+  o.push('<defs><linearGradient id="tg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+T.ramp[0]+'"/><stop offset="0.5" stop-color="'+T.ramp[1]+'"/><stop offset="1" stop-color="'+T.ramp[2]+'"/></linearGradient></defs>');
+  o.push('<text x="24" y="46" font-size="28" font-weight="600" fill="'+T.ink+'">'+esc(opt.static&&c.groupName?c.groupName:tp(t0)+' – '+tp(t1))+'</text>');
+  var sub=view.frame===-1?'Whole session':(view.frame>=0?'Frame '+(view.frame+1)+' of '+Math.ceil(L/D.fr-1e-9):'Custom window');
+  var dn=opt.static?'':dsLabel(),gp=opt.static?tp(t0)+' – '+tp(t1)+' \u00b7 ':c.groupName?'Group: '+c.groupName+' \u00b7 ':'';o.push('<text x="24" y="68" font-size="13" fill="'+T.muted+'">'+esc((dn?dn+' \u00b7 ':'')+gp+sub)+', '+c.n+' learner'+(c.n===1?'':'s')+'</text>');
+  if(foc!=null)o.push('<text x="24" y="88" font-size="13" font-weight="600" fill="'+T.ink+'">Highlighted: links of '+esc(P.behaviours[foc])+'</text>');
+
+  // Edges: weakest first so strong links sit on top. In timeline mode the thin base line fades with link weight.
+  var loops=[],others=[];shown.forEach(function(e){(e.f===e.t?loops:others).push(e);});
+  others.sort(function(a,b){return a.w-b.w;});
+  others.forEach(function(e){var A=nodes[e.f],C=nodes[e.t],rel=e.w/maxW,tip=esc(A.name+' → '+C.name+': '+fw(e.w)+' '+unitLabel()+', '+when(e.mean)),gop=dimmed(e)?' opacity="0.08"':'';
+    var ek=e.f+'>'+e.t,un=unstable(c,ek);if(!opt.static)EDGE[ek]=e;
+    if(S.edgeStyle==='swell'){var g=edgeGeom(A,C,10),parts=['<g class="edge" data-k="'+ek+'"'+gop+'><title>'+tip+'</title>'+hitPath(g)+'<path d="M'+f1(g.s.x)+' '+f1(g.s.y)+' Q'+f1(g.q.x)+' '+f1(g.q.y)+' '+f1(g.e.x)+' '+f1(g.e.y)+'" fill="none" stroke="'+T.muted+'" stroke-opacity="'+(un?0.75:0.18+0.62*rel).toFixed(2)+'" stroke-width="'+(un?1.4:1.2)+'"'+(un?' stroke-dasharray="4 3"':'')+'/>'];
+      parts.push(swellSegs(e.bins,c,maxBin,T,function(t){return qpt(g.s,g.q,g.e,t);},0.35+0.65*rel));
+      parts.push(arrowHead(arrowPts(g,4.8),ramp(e.mean/L,T.ramp),0.4+0.6*rel,un,T)+'</g>');o.push(parts.join(''));}
+    else{var wpx=1.2+8.8*rel,al=7+wpx*0.9,g2=edgeGeom(A,C,al),col=ramp(e.mean/L,T.ramp);
+      o.push('<g class="edge" data-k="'+ek+'" opacity="'+(dimmed(e)?0.08:0.9)+'"><title>'+tip+'</title>'+hitPath(g2)+'<path d="M'+f1(g2.s.x)+' '+f1(g2.s.y)+' Q'+f1(g2.q.x)+' '+f1(g2.q.y)+' '+f1(g2.e.x)+' '+f1(g2.e.y)+'" fill="none" stroke="'+col+'" stroke-width="'+f1(wpx)+'"'+(un?' stroke-dasharray="6 4"':'')+'/>'+arrowHead(arrowPts(g2,3.2+wpx*0.55),col,1,un,T)+'</g>');}});
+
+  // Nodes: disc (area = time share), then the clock ring: one bar per slice, length = share of that slice.
+  var maxShr=0;c.shr.forEach(function(r){r.forEach(function(v){maxShr=Math.max(maxShr,v);});});maxShr=opt.maxShr||maxShr||1;
+  nodes.forEach(function(nd){var g=['<g data-b="'+nd.i+'" tabindex="0" role="button" aria-pressed="'+(foc===nd.i)+'" aria-label="'+esc(nd.name+', '+ta(c.mins[nd.i])+(avg?' per learner':'')+'. Highlight its links')+'">'];
+    g.push('<circle cx="'+f1(nd.x)+'" cy="'+f1(nd.y)+'" r="'+f1(nd.ro+10)+'" fill="'+T.bg+'" fill-opacity="0"/>');
+    g.push('<circle cx="'+f1(nd.x)+'" cy="'+f1(nd.y)+'" r="'+f1(nd.r0)+'" fill="none" stroke="'+T.line+'" stroke-width="1"/>');
+    for(var k=0;k<c.NS;k++){var s0=k*c.sl,s1=Math.min((k+1)*c.sl,L),a0=360*s0/L,a1=360*s1/L,gap=Math.min(1.8,(a1-a0)*0.25);
+      var v=c.shr[nd.i][k];if(v<=0)continue;var len=Math.max(1.5,BAR*v/maxShr),op=(s1<=t0||s0>=t1)?0.28:0.9;
+      g.push('<path d="'+sectorPath(nd.x,nd.y,nd.r0+0.5,nd.r0+0.5+len,a0+gap/2,a1-gap/2)+'" fill="'+nd.color+'" fill-opacity="'+op+'"><title>'+esc(nd.name+', '+tr(s0,s1)+': '+Math.round(v*100)+'% of the slice')+'</title></path>');}
+    g.push('<line x1="'+f1(nd.x)+'" y1="'+f1(nd.y-nd.r0+1)+'" x2="'+f1(nd.x)+'" y2="'+f1(nd.y-nd.ro-1)+'" stroke="'+T.ink+'" stroke-width="1.5"/>');
+    g.push('<circle cx="'+f1(nd.x)+'" cy="'+f1(nd.y)+'" r="'+f1(nd.r)+'" fill="'+nd.color+'" fill-opacity="0.92"/>');
+    g.push('<circle class="hl" cx="'+f1(nd.x)+'" cy="'+f1(nd.y)+'" r="'+f1(nd.r+2.5)+'" fill="none" stroke="'+T.ink+'" stroke-width="'+(foc===nd.i?2:0)+'"/>');
+    g.push('</g>');o.push(g.join(''));});
+
+  loops.forEach(function(e){var nd=nodes[e.f],sw=S.edgeStyle==='swell',rel=e.w/maxW,wpx=sw?1.2:1.2+4.8*rel,al=sw?8:6+wpx*0.8,g=loopGeom(nd,B,al),col=ramp(e.mean/L,T.ramp);
+    var d='M'+f1(g.s.x)+' '+f1(g.s.y)+' C'+f1(g.c1.x)+' '+f1(g.c1.y)+' '+f1(g.c2.x)+' '+f1(g.c2.y)+' '+f1(g.e.x)+' '+f1(g.e.y);
+    var lk=e.f+'>'+e.t,lun=unstable(c,lk);if(!opt.static)EDGE[lk]=e;
+    o.push('<g class="edge" data-k="'+e.f+'>'+e.t+'" opacity="'+(dimmed(e)?0.08:0.92)+'"><title>'+esc(nd.name+' repeated: '+fw(e.w)+' '+unitLabel()+', '+when(e.mean))+'</title><path d="'+d+'" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12"/><path d="'+d+'" fill="none" stroke="'+(sw?T.muted:col)+'" stroke-opacity="'+(sw?(lun?0.75:0.18+0.62*rel).toFixed(2):1)+'" stroke-width="'+f1(wpx)+'"'+(lun?' stroke-dasharray="4 3"':'')+'/>'+
+      (sw?swellSegs(e.bins,c,maxBin,T,function(t){return cpt(g.s,g.c1,g.c2,g.e,t);},0.35+0.65*rel):'')+arrowHead(arrowPts(g,sw?4:3+wpx*0.5),col,sw?0.4+0.6*rel:1,lun,T)+'</g>');});
+
+  // Labels: minute numbers at the quarter points of the selected disc's clock ring, then name / minutes (share) / peak slice,
+  // placed beside side nodes and above or below the others, so they stay clear of the arrows between nodes.
+  var bottom=0;
+  nodes.forEach(function(nd){var t=['<g pointer-events="none">'];
+    if(foc===nd.i||B===1)[0,0.25,0.5,0.75].forEach(function(q){var d=nd.ro+4,p=polar(nd.x,nd.y,d,360*q),an=q===0.25?'start':q===0.75?'end':'middle',dy=q===0?-1:q===0.5?9:3.5;
+      t.push(haloText(T,p.x,p.y+dy,9.5,0,T.muted,an,tp(L*q)));});
+    var val=ta(c.mins[nd.i])+(avg?'':' total')+' ('+Math.round(nd.share*100)+'%)',pk=peakSlice(c,nd.i),l3=pk?'peak '+pk:'none in this window';
+    var dir=Math.cos(nd.a)>0?1:-1,sx=nd.x+dir*(nd.ro+28),nm=[nd.name];
+    function fits(lines){var w=Math.max(val.length*6.8,l3.length*6.4);lines.forEach(function(s){w=Math.max(w,s.length*8.8);});return dir>0?sx+w<W-8:sx-w>8;}
+    // A long name beside a side disc wraps onto two lines rather than dropping below the disc, where it could sit nearer a neighbour.
+    var side=nd.side&&fits(nm);
+    if(nd.side&&!side){var two=splitName(nd.name);if(two.length>1&&fits(two)){nm=two;side=true;}}
+    var xs,an,ys;
+    if(side){xs=sx;an=dir>0?'start':'end';ys=nm.length>1?[nd.y-14,nd.y+3,nd.y+20,nd.y+35]:[nd.y-6,nd.y+11,nd.y+26];}
+    else if(nd.above){xs=nd.x;an='middle';var yb=nd.y-nd.ro-18;ys=[yb-32,yb-15,yb];}
+    else{xs=nd.x;an='middle';var yt=nd.y+nd.ro+32;ys=[yt,yt+17,yt+32];}
+    var k=nm.length;
+    nm.forEach(function(s,j){t.push(haloText(T,xs,ys[j],16,600,T.ink,an,s));});
+    t.push(haloText(T,xs,ys[k],13,0,T.muted,an,val),haloText(T,xs,ys[k+1],12,0,T.muted,an,l3));
+    t.push('</g>');o.push(t.join(''));bottom=Math.max(bottom,ys[k+1]+6,nd.y+nd.ro+22);});
+
+  // Key points (optional): numbered badges on the most-time disc, the strongest link and the busiest slice,
+  // matching numbered lines in the footer. Drawn into the SVG so exports keep them.
+  var kp=S.notes?keyPoints(c,nodes):null;
+  if(kp)kp.marks.forEach(function(m){o.push(badge(T,m.x,m.y,m.n));});
+
+  // Footer: insights on the left (wrapped), size key and clock key on the right.
+  var footY=Math.round(Math.max(660,bottom+18)),ins=insights(c),iy=footY+14,lines=ins.slice(0,2).concat(kp&&kp.busy?[kp.busy]:[],ins.slice(2),[linkNote(c)],c.stab?[stabNote(c)]:[]),fx=kp?46:24;
+  lines.forEach(function(line,i){if(kp&&i<kp.marks.length)o.push(badge(T,30,iy-4.5,i+1));
+    wrapText(line,(i===0?70:78)-(kp?4:0)).forEach(function(part){o.push('<text x="'+fx+'" y="'+iy+'" font-size="'+(i===0?14:13)+'" fill="'+(i===0?T.ink:T.muted)+'">'+esc(part)+'</text>');iy+=18;});});
+  var rM=rMaxOf(B),kx=630,kb=footY+112,r25=rM*0.5,r10=rM*Math.sqrt(0.1);
+  o.push('<text x="'+kx+'" y="'+f1(kb-2*r25-8)+'" text-anchor="middle" font-size="11" fill="'+T.muted+'">Disc area = % of window</text>');
+  [[r25,'25%'],[r10,'10%']].forEach(function(s){o.push('<circle cx="'+kx+'" cy="'+f1(kb-s[0])+'" r="'+f1(s[0])+'" fill="none" stroke="'+T.muted+'" stroke-opacity="0.7"/><text x="'+kx+'" y="'+f1(kb-2*s[0]+11)+'" text-anchor="middle" font-size="10" fill="'+T.muted+'">'+s[1]+'</text>');});
+  var ccx=738,ccy=footY+48,cr=16,demo=[0.55,0.35,0.8,1,0.6,0.25,0.4,0.7,0.9,0.5,0.3,0.45];
+  o.push('<circle cx="'+ccx+'" cy="'+ccy+'" r="'+cr+'" fill="none" stroke="'+T.line+'"/>');
+  demo.forEach(function(v,k){var a0=30*k+1,a1=30*k+29;o.push('<path d="'+sectorPath(ccx,ccy,cr+0.5,cr+0.5+2+9*v,a0,a1)+'" fill="'+T.muted+'" fill-opacity="0.55"/>');});
+  [0,0.25,0.5,0.75].forEach(function(q){var p=polar(ccx,ccy,cr+15,360*q),an=q===0.25?'start':q===0.75?'end':'middle',dy=q===0?-1:q===0.5?9:3.5;o.push('<text x="'+f1(p.x)+'" y="'+f1(p.y+dy)+'" text-anchor="'+an+'" font-size="10" fill="'+T.muted+'">'+tp(L*q)+'</text>');});
+  o.push('<text x="'+ccx+'" y="'+(ccy+56)+'" text-anchor="middle" font-size="11" fill="'+T.muted+'">Clock ring = when</text><text x="'+ccx+'" y="'+(ccy+70)+'" text-anchor="middle" font-size="11" fill="'+T.muted+'">1 bar = '+td(c.sl)+' slice</text>');
+  var H=Math.max(iy+10,footY+128);
+  o.unshift('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+T.bg+'"/>');
+
+  var bx=572,bw=204,by=40;
+  o.push('<text x="'+bx+'" y="'+(by-8)+'" font-size="12" fill="'+T.muted+'">'+(S.edgeStyle==='swell'?'Swell':'Arrow')+' colour = '+tword()+' of session'+'</text>');
+  o.push('<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="8" rx="4" fill="url(#tg)"/>');
+  o.push('<rect x="'+f1(bx+bw*t0/L)+'" y="'+(by-3)+'" width="'+f1(Math.max(2,bw*win/L))+'" height="14" rx="3" fill="none" stroke="'+T.ink+'" stroke-width="1"/>');
+  o.push('<text x="'+bx+'" y="'+(by+26)+'" font-size="12" fill="'+T.muted+'">'+tp(0)+'</text><text x="'+(bx+bw/2)+'" y="'+(by+26)+'" font-size="12" text-anchor="middle" fill="'+T.muted+'">'+tp(L/2)+'</text><text x="'+(bx+bw)+'" y="'+(by+26)+'" font-size="12" text-anchor="end" fill="'+T.muted+'">'+tp(L)+'</text>');
+
+  return {inner:o.join(''),W:W,H:H,font:FONT,title:'Integrated temporal network, '+(c.groupName?c.groupName+', ':'')+tp(t0)+' to '+tp(t1),desc:ins.join(' ')};}
+function drawFigure(c){var m=figureMarkup(c,{}),svg=$('#net');svg.setAttribute('viewBox','0 0 '+m.W+' '+m.H);svg.setAttribute('font-family',m.font);
+  svg.innerHTML='<title id="net-t">'+esc(m.title)+'</title><desc id="net-d">'+esc(m.desc)+'</desc>'+m.inner;
+  Array.prototype.forEach.call(svg.querySelectorAll('title'),function(t){if(t.id==='net-t')return;t.parentNode.setAttribute('data-tip',t.textContent);t.parentNode.removeChild(t);});
+  hoverKey=null;svg.classList.remove('hov');hideTip();}
+
+// Helpers for the figure: an invisible wide stroke so thin arrows are easy to point at, a numbered badge,
+// and the three key points (most time, strongest link, busiest slice inside the window).
+function hitPath(g){return '<path d="M'+f1(g.s.x)+' '+f1(g.s.y)+' Q'+f1(g.q.x)+' '+f1(g.q.y)+' '+f1(g.e.x)+' '+f1(g.e.y)+'" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12"/>';}
+function badge(T,x,y,n){return '<g class="kp" pointer-events="none"><circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="10" fill="'+T.ink+'" stroke="'+T.bg+'" stroke-width="2"/><text x="'+f1(x)+'" y="'+f1(y+4.2)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+T.bg+'">'+n+'</text></g>';}
+function keyPoints(c,nodes){var marks=[],top=0,b,k;for(b=1;b<c.B;b++)if(c.mins[b]>c.mins[top])top=b;
+  if(c.mins[top]>0){var nd=nodes[top];marks.push({n:1,x:nd.x+nd.r*0.71,y:nd.y-nd.r*0.71});}else return null;
+  var best=null;c.shown.forEach(function(e){if(e.f!==e.t&&(!best||e.w>best.w))best=e;});
+  if(best){var g=edgeGeom(nodes[best.f],nodes[best.t],10),m=qpt(g.s,g.q,g.e,0.5);marks.push({n:2,x:m.x,y:m.y});}
+  var pb=-1,pk=-1,pv=0;for(b=0;b<c.B;b++)for(k=0;k<c.NS;k++){var s0=k*c.sl,s1=Math.min((k+1)*c.sl,c.L);if(s1<=c.t0||s0>=c.t1)continue;if(c.shr[b][k]>pv){pv=c.shr[b][k];pb=b;pk=k;}}
+  var busy=null;if(pb>=0&&best){var n2=nodes[pb],s0b=pk*c.sl,s1b=Math.min((pk+1)*c.sl,c.L),q=polar(n2.x,n2.y,n2.ro+11,180*(s0b+s1b)/c.L);
+    marks.push({n:3,x:q.x,y:q.y});busy='Busiest moment: '+P.behaviours[pb]+' fills '+Math.round(pv*100)+'% of '+tr(s0b,s1b)+(S.scope==='avg'?' (averaged over learners).':'.');}
+  return {marks:marks,busy:busy};}
+
+function insights(c){var avg=S.scope==='avg',win=c.t1-c.t0,cap=win*(avg?1:c.n),top=0;
+  for(var b=1;b<c.B;b++)if(c.mins[b]>c.mins[top])top=b;
+  var out=['Most time: '+P.behaviours[top]+' ('+ta(c.mins[top])+(avg?' per learner':'')+', '+Math.round(cap>0?100*c.mins[top]/cap:0)+'% of the window).'];
+  var best=null;c.edges.forEach(function(e){if(e.f!==e.t&&(!best||e.w>best.w))best=e;});
+  out.push(best?'Strongest link: '+P.behaviours[best.f]+' → '+P.behaviours[best.t]+' ('+fw(best.w)+' '+unitLabel()+'), '+when(best.mean)+'.':'No links between different behaviours in this window.');
+  var coded=c.mins.reduce(function(a,b){return a+b;},0);
+  if(coded>cap*1.001)out.push('Coded time ('+ta(coded)+') is longer than the window, so some episodes overlap.');
+  else out.push('Coded behaviours cover '+fmt(coded/af())+' of '+ta(cap)+(avg?' per learner':'')+'; '+ta(cap-coded)+' uncoded.');
+  return out;}
+
+/* ---------- side panels ---------- */
+function drawDetail(c){var T=tokens(),B=c.B,b=selected;
+  if(b==null||b>=B){b=0;for(var i=1;i<B;i++)if(c.mins[i]>c.mins[b])b=i;}
+  var avg=S.scope==='avg',cap=(c.t1-c.t0)*(avg?1:c.n),col=T.pal[b%T.pal.length],sl=c.slc[b],bk=0;
+  for(var k=1;k<sl.length;k++)if(sl[k]>sl[bk])bk=k;
+  var mx=Math.max.apply(null,sl)||1,bw=260/c.NS,bars='';
+  for(k=0;k<c.NS;k++){var s0=k*c.sl,s1=Math.min((k+1)*c.sl,c.L),h=64*sl[k]/mx,inW=!(s1<=c.t0||s0>=c.t1);
+    bars+='<rect x="'+f1(10+k*bw+bw*0.12)+'" y="'+f1(76-h)+'" width="'+f1(Math.max(1,bw*0.76))+'" height="'+f1(Math.max(h,sl[k]>0?1:0))+'" fill="'+col+'" fill-opacity="'+(inW?0.9:0.3)+'"><title>'+tr(s0,s1)+': '+ta(sl[k])+'</title></rect>';}
+  bars+='<line x1="10" x2="270" y1="76.5" y2="76.5" stroke="'+T.line+'"/><text x="10" y="92" font-size="11" fill="'+T.muted+'">'+tp(0)+'</text><text x="140" y="92" font-size="11" text-anchor="middle" fill="'+T.muted+'">'+tp(c.L/2)+'</text><text x="270" y="92" font-size="11" text-anchor="end" fill="'+T.muted+'">'+tp(c.L)+'</text>';
+  function list(arr,dir){if(!arr.length)return '<li><span class="m">None in this window</span></li>';return arr.slice(0,3).map(function(e){return '<li><span>'+(dir==='out'?'→ '+esc(P.behaviours[e.t]):esc(P.behaviours[e.f])+' →')+'</span><span>'+fw(e.w)+'</span></li>';}).join('');}
+  var outs=c.edges.filter(function(e){return e.f===b&&e.t!==b;}).sort(function(x,y){return y.w-x.w;}),ins=c.edges.filter(function(e){return e.t===b&&e.f!==b;}).sort(function(x,y){return y.w-x.w;}),self=c.edges.filter(function(e){return e.f===b&&e.t===b;})[0];
+  $('#det').innerHTML='<h3><i style="background:'+col+'"></i>'+esc(P.behaviours[b])+'</h3>'+
+    '<p>'+ta(c.mins[b])+(avg?' per learner':' in total')+' <span class="m">('+Math.round(cap>0?100*c.mins[b]/cap:0)+'% of the window)</span></p>'+
+    '<p class="m">Busiest '+td(c.sl)+' slice: '+tr(bk*c.sl,Math.min((bk+1)*c.sl,c.L))+(self?', repeats itself '+(S.thick==='count'?fmt(self.w)+' times':ta(self.w)):'')+'</p>'+
+    '<svg viewBox="0 0 280 96" role="img" aria-label="Minutes in each slice of the session">'+bars+'</svg>'+
+    '<h4>Most often next <span class="m" style="font-weight:400">('+esc(unitLabel())+')</span></h4><ul>'+list(outs,'out')+'</ul>'+
+    '<h4>Most often before</h4><ul>'+list(ins,'in')+'</ul>'+
+    '<p class="hint">'+(selected==null?'Showing the behaviour with the most time. Click a disc to highlight its links and see its details.':'Click the disc again, or the background, to show all links.')+'</p>';}
+
+function drawLegend(){var T=tokens(),w=Math.max(2,S.window|0);
+  var q=[0.25,0.5,0.75].map(function(x){return tp(D?D.L*x:0);}).join(', '),sl=D?D.sl:5;
+  $('#lg-ring').textContent='one bar per '+td(sl)+' slice, read like a clock: '+tp(0)+' at the top (the dark tick), then '+q+' clockwise (select a disc to see these times on its ring). A longer bar means more of that slice was spent in the behaviour. Faded bars fall outside the window. The label under each disc names its peak slice.';
+  $('#lg-arrow').textContent=w===2?'B came right after A':'B came within '+(w-1)+' actions after A';
+  $('#lg-thick').textContent=S.thick==='lift'?'Thickness = how many times more often B followed A than chance (observed \u00f7 expected, given how often each code occurs). Only links seen at least '+LIFT_MIN+' times and above chance are drawn.':'Thickness = '+(S.thick==='count'?'transitions':'time spent in B')+(S.scope==='avg'?' per learner.':' across the class.');
+  var ico=$('#lg-edge-ico');
+  if(S.edgeStyle==='swell'){ico.innerHTML='<line x1="2" y1="15" x2="34" y2="15" stroke="currentColor" stroke-opacity=".4"/><line x1="8" y1="15" x2="14" y2="15" stroke="'+T.ramp[0]+'" stroke-width="3"/><line x1="17" y1="15" x2="24" y2="15" stroke="'+T.ramp[1]+'" stroke-width="8"/><polygon points="38,15 32,11 32,19" fill="currentColor" fill-opacity=".6"/>';
+    $('#lg-edge').innerHTML='<b>Timeline arrow</b>: swells where the link happened, coloured early to late.<span class="long"> Every arrow is also a time axis for the window, running from '+tp(view.t0)+' at A to '+tp(view.t1)+' at B, in '+td(sl)+' slices; slices with very few links are left out. Fainter arrows are weaker links.</span>';}
+  else{ico.innerHTML='<line x1="2" y1="9" x2="36" y2="9" stroke="'+T.ramp[0]+'" stroke-width="3"/><line x1="2" y1="21" x2="36" y2="21" stroke="'+T.ramp[2]+'" stroke-width="3"/>';
+    $('#lg-edge').innerHTML='<b>Arrow colour</b> is the average '+tword()+' the link happened, from early to late.';}
+  if(S.stab)$('#lg-edge').innerHTML+=' <b>Dashed, hollow head</b>: an unstable link.<span class="long"> It is shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples of learners.</span>';
+  $('#lg-barmid').textContent='Arrow colour = '+tword()+' of session';
+  $('#lg-bar').style.background='linear-gradient(90deg,'+T.ramp.join(',')+')';}
+
+/* ---------- frames and window ---------- */
+// Each frame button carries the number of episodes that start in it, so thin frames are visible before anyone reads them.
+function buildFrames(){var L=D.L,F=D.fr,n=Math.ceil(L/F-1e-9),cnt=new Array(n).fill(0),h=['<button data-f="-1">Whole session</button>'];
+  D.seqs.forEach(function(q){q.forEach(function(x){var k=Math.floor(x.s/F);if(k>=0&&k<n)cnt[k]++;else if(k===n&&x.s<=L)cnt[n-1]++;});});
+  for(var i=0;i<n;i++)h.push('<button data-f="'+i+'" title="'+plural(cnt[i],'episode')+' start in this frame" aria-label="'+tr(i*F,Math.min((i+1)*F,L))+', '+plural(cnt[i],'episode')+'">'+tr(i*F,Math.min((i+1)*F,L))+'<small>'+cnt[i]+'</small></button>');
+  h.push('<button id="play" aria-label="Play through frames">Play</button>');
+  $('#frames').innerHTML=h.join('');timeSelects();
+  // Activity strip above the window slider: episodes starting in each slice, so dense and thin stretches are visible.
+  var sl=D.sl,ns=Math.ceil(L/sl-1e-9);ACT=new Array(ns).fill(0);
+  D.seqs.forEach(function(q){q.forEach(function(x){var k=Math.min(ns-1,Math.max(0,Math.floor(x.s/sl)));ACT[k]++;});});
+  [$('#r0'),$('#r1')].forEach(function(r){r.max=String(L);r.step=String(nice(L/60));});}
+// Slice and frame menus offer Auto (with the size it picked) and only the sizes that make sense for this session.
+function timeSelects(){var L=D.L;
+  function fill(sel,cur,eff,ok){var h='<option value="0">Auto ('+lenLbl(eff)+')</option>';LADDER.forEach(function(v){if(ok(v))h+='<option value="'+v+'">'+lenLbl(v)+'</option>';});sel.innerHTML=h;sel.value=String(cur>0&&ok(cur)?cur:0);}
+  fill($('#s-slice'),S.slice,D.sl,function(v){return L/v>=2&&L/v<=144;});fill($('#s-frame'),S.frame,D.fr,function(v){return L/v>1&&L/v<=24;});}
+function syncWindowUI(){var L=D.L;$('#r0').value=String(view.t0);$('#r1').value=String(view.t1);
+  var rf=$('#rfill');rf.style.left=(100*view.t0/L)+'%';rf.style.width=(100*(view.t1-view.t0)/L)+'%';
+  $('#winlbl').textContent=tp(view.t0)+' – '+tp(view.t1);
+  if(ACT){var mx=Math.max.apply(null,ACT)||1,n=ACT.length,bars='';ACT.forEach(function(v,k){var s0=k*D.sl,s1=Math.min((k+1)*D.sl,L),inW=s1>view.t0&&s0<view.t1,h=v?Math.max(1.5,16*v/mx):0;
+      bars+='<rect x="'+f1(100*s0/L+0.3)+'" y="'+f1(18-h)+'" width="'+f1(Math.max(0.4,100*(s1-s0)/L-0.6))+'" height="'+f1(h)+'" rx="0.6" class="'+(inW?'in':'out')+'"/>';});
+    $('#act').innerHTML='<svg viewBox="0 0 100 18" preserveAspectRatio="none">'+bars+'</svg>';}
+  var kb=$('#kp');if(kb)kb.setAttribute('aria-pressed',String(!!S.notes));
+  // The window slider and activity strip appear only for a custom window.
+  var wr=$('#win');wr.hidden=!(winOpen||view.frame===-2);$('#win-toggle').setAttribute('aria-pressed',String(!wr.hidden));
+  Array.prototype.forEach.call(document.querySelectorAll('#frames [data-f]'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.f===view.frame));});
+  Array.prototype.forEach.call(document.querySelectorAll('.arrows [data-e]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.e===S.edgeStyle));});
+  var pl=$('#play');if(pl){pl.textContent=playTimer?'Pause':'Play';pl.setAttribute('aria-pressed',String(!!playTimer));}}
+function setFrame(i){var L=D.L;if(i<0)view={t0:0,t1:L,frame:-1};else view={t0:i*D.fr,t1:Math.min((i+1)*D.fr,L),frame:i};render();}
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}}
+function togglePlay(){if(playTimer){stopPlay();syncWindowUI();return;}var n=Math.ceil(D.L/D.fr-1e-9);setFrame(view.frame>=0&&view.frame<n-1?view.frame+1:0);
+  playTimer=setInterval(function(){var nx=view.frame+1;if(nx>=n){stopPlay();setFrame(-1);return;}setFrame(nx);},1600);syncWindowUI();}
+
+var raf=0;
+var grp=-1,CMP=null,cmpA=0,cmpB=1,winOpen=false,codesOpen=false;
+function groupWts(g){return P.learners.map(function(_,li){return P.lgroup&&P.lgroup[li]===g?1:0;});}
+function hasGroups(){return !!(P&&P.groups&&P.groups.length>1);}
+function setupGroups(){var gw=$('#grp-wrap');if(!hasGroups()){gw.hidden=true;return;}var cnt=P.groups.map(function(){return 0;});P.lgroup.forEach(function(g){if(g!=null)cnt[g]++;});
+  $('#grp').innerHTML='<option value="-1">All ('+P.learners.length+')</option>'+P.groups.map(function(g,i){return '<option value="'+i+'">'+esc(g)+' ('+cnt[i]+')</option>';}).join('')+'<option value="cmp">Groups side by side</option>';
+  $('#grp').value='-1';gw.hidden=false;}
+function render(){if(!P||!D)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){
+  var cmp=grp==='cmp'&&hasGroups();$('#figbox').hidden=cmp;$('#compare').hidden=!cmp;
+  if(cmp){drawCompare();lastC=compute(view.t0,view.t1);}
+  else{CMP=null;var gi=typeof grp==='number'&&grp>=0&&hasGroups()&&grp<P.groups.length?grp:-1,wt=gi>=0?groupWts(gi):null,c=compute(view.t0,view.t1,wt);
+    if(gi>=0)c.groupName=P.groups[gi];if(S.stab)stability(c,wt);lastC=c;drawFigure(c);}
+  drawDetail(lastC);drawLegend();syncWindowUI();aiAfterRender(lastC);});}
+// Groups side by side: per-learner values, the link threshold of all learners together, and shared disc, ring and arrow scales.
+function drawCompare(){var sc=S.scope;S.scope='avg';try{
+  var all=compute(view.t0,view.t1),gs=P.groups.slice(0,6);
+  var cs=gs.map(function(name,g){var c=compute(view.t0,view.t1,groupWts(g),{thr:all.thr});c.groupName=name;return c;});
+  var maxW=0,maxBin=0,maxShr=0;cs.forEach(function(c){c.shown.forEach(function(e){maxW=Math.max(maxW,e.w);maxBin=Math.max(maxBin,Math.max.apply(null,e.bins));});c.shr.forEach(function(r){r.forEach(function(v){maxShr=Math.max(maxShr,v);});});});
+  CMP=cs.map(function(c){return {c:c,m:figureMarkup(c,{static:true,maxW:maxW||1,maxBin:maxBin,maxShr:maxShr||1})};});
+  $('#cmp-grid').innerHTML=CMP.map(function(x){return '<figure><svg viewBox="0 0 '+x.m.W+' '+x.m.H+'" role="img" font-family="'+x.m.font+'" aria-label="'+esc(x.m.title+'. '+x.m.desc)+'">'+x.m.inner+'</svg></figure>';}).join('');
+  $('#cmp-note').textContent='Shared scales: per-learner values, the same link threshold ('+(all.thr>0?fw(all.thr)+' '+unitLabel():'all links')+'), and the same disc, ring and arrow sizes.'+(P.groups.length>6?' Showing the first 6 of '+P.groups.length+' groups.':'')+(sc==='sum'?' Class totals are shown per learner here so groups of different sizes compare fairly.':'');
+  drawDiff(cs);}finally{S.scope=sc;}}
+function drawDiff(cs){var el=$('#cmp-diff');if(cs.length<2){el.innerHTML='';return;}
+  if(cmpA>=cs.length)cmpA=0;if(cmpB>=cs.length||cmpB===cmpA)cmpB=cmpA===0?1:0;
+  var A=cs[cmpA],B=cs[cmpB],opts=function(sel){return cs.map(function(c,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(c.groupName)+'</option>';}).join('');};
+  var beh=P.behaviours.map(function(n,b){return {n:n,a:A.mins[b],b:B.mins[b],d:A.mins[b]-B.mins[b]};}).sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);}).slice(0,5);
+  var ka={},kb={};A.edges.forEach(function(e){ka[e.f+'>'+e.t]=e;});B.edges.forEach(function(e){kb[e.f+'>'+e.t]=e;});
+  var lk=Object.keys(ka).concat(Object.keys(kb).filter(function(k){return !ka[k];})).map(function(k){var a=ka[k],b=kb[k],pr=k.split('>');
+    return {n:P.behaviours[+pr[0]]+' \u2192 '+(pr[0]===pr[1]?'itself':P.behaviours[+pr[1]]),a:a?a.w:0,b:b?b.w:0,la:a?a.nl:0,lb:b?b.nl:0,d:(a?a.w:0)-(b?b.w:0)};}).sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d);}).slice(0,8);
+  function row(r,time){var v=function(x){return time?ta(x):fw(x);};
+    return '<tr><td>'+esc(r.n)+'</td><td>'+esc(v(r.a))+(time?'':' <span class="m">('+r.la+')</span>')+'</td><td>'+esc(v(r.b))+(time?'':' <span class="m">('+r.lb+')</span>')+'</td><td class="d">'+(r.d>0?'+':r.d<0?'\u2212':'')+esc(v(Math.abs(r.d)))+'</td></tr>';}
+  el.innerHTML='<div class="cmp-head"><h3>Largest differences <span class="tag">exploratory</span></h3><label>Compare <select id="cmp-a">'+opts(cmpA)+'</select></label><label>with <select id="cmp-b">'+opts(cmpB)+'</select></label></div>'+
+    '<table><thead><tr><th>Time in behaviour (per learner)</th><th>'+esc(A.groupName)+'</th><th>'+esc(B.groupName)+'</th><th>Difference</th></tr></thead><tbody>'+beh.map(function(r){return row(r,true);}).join('')+'</tbody>'+
+    '<thead><tr><th>Link ('+esc(unitLabel())+'; learners who made it)</th><th>'+esc(A.groupName)+'</th><th>'+esc(B.groupName)+'</th><th>Difference</th></tr></thead><tbody>'+lk.map(function(r){return row(r,false);}).join('')+'</tbody></table>'+
+    '<p class="hint">Averages per learner, with no statistical test. A difference here is a lead to check, for example with ONA or with more learners, not a finding.</p>';}
+
+/* ---------- data flow ---------- */
+function setStatus(msg,err){var s=$('#status');s.textContent=msg;s.className='status'+(err?' err':'');}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+var toastTimer=0;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},3200);}
+function startMsg(msg){var m=$('#start-msg');m.textContent=msg||'';m.hidden=!msg;}
+
+// Stages: 'start' (upload), 'check' (column map and preview), 'explore' (figure).
+var stage='start',pending=null,SAMPLE_NAME='Sample: 30 synthetic learners';
+function showStage(s,focus){stage=s;
+  ['start','check','explore'].forEach(function(k){$('#stage-'+k).hidden=k!==s;});
+  Array.prototype.forEach.call(document.querySelectorAll('.steps [data-go]'),function(b){var k=b.dataset.go;
+    b.disabled=(k==='check'&&!pending)||(k==='explore'&&!P);if(k===s)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  if(s==='explore')render();
+  if(focus){try{window.scrollTo(0,0);}catch(e){}var h=$('#stage-'+s+' h1');if(h)try{h.focus({preventScroll:true});}catch(e){}}}
+
+// Check step: read the text with a column map and describe what was found.
+function analyse(text,name,idx,unit){var tb=readTable(text),prev=pending;
+  if(tb.error)pending={text:text,name:name,tb:null,idx:{},unit:'min',res:tb};
+  else{idx=idx||autoMap(tb.hdr);unit=NUM_UNITS[unit]?unit:guessUnit(tb,idx);pending={text:text,name:name,tb:tb,idx:idx,unit:unit,res:parseRows(tb,idx,unit)};}
+  pending.codes=pending.res.error?null:initCodes(pending.res,prev);
+  drawCheck();return pending.res;}
+
+/* ---------- code manager ---------- */
+// Each original code keeps a label, an include flag and a position. Codes with the same label (any case) are merged;
+// left-out codes are removed, so their time counts as uncoded. The order sets the places around the circle.
+var UP='<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>',DOWN='<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+function sameNames(a,b){return !!(a&&b&&a.length===b.length&&a.every(function(x,i){return x===b[i];}));}
+function initCodes(res,prev){var names=res.behaviours;
+  if(prev&&prev.codes&&prev.res&&!prev.res.error&&sameNames(prev.res.behaviours,names))return prev.codes;
+  var sv=load('tona-codes');
+  if(sv&&sameNames(sv.names,names)&&Array.isArray(sv.cfg)&&sv.cfg.length===names.length){var seen={},okc=sv.cfg.every(function(c){var o=+c.o;if(!(o>=0&&o<names.length)||seen[o])return false;seen[o]=1;return true;});
+    if(okc)return sv.cfg.map(function(c){return {o:+c.o,label:typeof c.label==='string'&&c.label.trim()?c.label:names[+c.o],keep:c.keep!==false};});}
+  return names.map(function(n,i){return {o:i,label:n,keep:true};});}
+function codeLabel(res,c){return String(c.label||'').replace(/\s+/g,' ').trim()||res.behaviours[c.o];}
+function codeGroups(res,cs){var names=[],key=Object.create(null),map={},first={};
+  cs.forEach(function(c){if(!c.keep){map[c.o]=-1;return;}var lab=codeLabel(res,c),k=lab.toLowerCase();if(!(k in key)){key[k]=names.length;names.push(lab);first[k]=c.o;}map[c.o]=key[k];});
+  return {names:names,map:map,first:first};}
+function codesChanged(res,cs){return !!cs&&cs.some(function(c,i){return c.o!==i||!c.keep||codeLabel(res,c)!==res.behaviours[c.o];});}
+function applyCodes(res,cs){if(!codesChanged(res,cs))return res;var g=codeGroups(res,cs),ev=[],counts=g.names.map(function(){return 0;}),pre=0,by={};
+  // Without an end column an episode runs to the learner's next one in the full log, so leaving a code out never stretches its neighbours.
+  if(!res.hasEnd){res.ev.forEach(function(e){(by[e.l]=by[e.l]||[]).push(e);});
+    Object.keys(by).forEach(function(l){var q=by[l].slice().sort(function(a,b){return a.s-b.s;});q.forEach(function(e,i){e._e=e.e!=null&&e.e>=e.s?e.e:(i+1<q.length?Math.max(e.s,q[i+1].s):e.s);});});}
+  res.ev.forEach(function(e){var nb=g.map[e.b];if(nb==null||nb<0)return;if(!res.hasEnd)pre++;ev.push({l:e.l,b:nb,s:e.s,e:res.hasEnd?e.e:e._e});counts[nb]++;});
+  return Object.assign({},res,{ev:ev,behaviours:g.names,counts:counts,prefilled:pre});}
+function saveCodes(){if(pending&&pending.codes&&pending.res&&!pending.res.error)store('tona-codes',{names:pending.res.behaviours,cfg:pending.codes});}
+function renderCodes(){var pd=pending,res=pd.res,cs=pd.codes,T=tokens(),g=codeGroups(res,cs),gc=g.names.map(function(){return 0;});
+  cs.forEach(function(c){var nb=g.map[c.o];if(nb>=0)gc[nb]+=res.counts[c.o];});
+  $('#chips').innerHTML=g.names.map(function(n,i){return '<span class="chip"><i style="background:'+T.pal[i%T.pal.length]+'"></i>'+esc(n)+' <span>'+gc[i]+'</span></span>';}).join('');
+  var open=codesOpen||codesChanged(res,cs);$('#codes-box').hidden=!open;$('#codes-edit').setAttribute('aria-expanded',String(open));$('#codes-edit').textContent=open?'Hide':'Rename, merge or reorder';
+  $('#codes').innerHTML=cs.map(function(c,i){var nb=g.map[c.o],lab=codeLabel(res,c),orig=res.behaviours[c.o],merged=c.keep&&g.first[lab.toLowerCase()]!==c.o;
+    return '<li data-i="'+i+'"'+(c.keep?'':' class="off"')+'><i style="background:'+(c.keep?T.pal[nb%T.pal.length]:'transparent')+';border:1.5px solid '+(c.keep?'transparent':T.muted)+'"></i>'+
+      '<input type="text" value="'+esc(lab)+'" aria-label="Name for '+esc(orig)+'"'+(c.keep?'':' disabled')+'>'+
+      '<span class="n" title="'+plural(res.counts[c.o],'episode')+'">'+res.counts[c.o]+'</span>'+
+      '<button type="button" class="icon-btn" data-mv="-1" aria-label="Move '+esc(lab)+' up"'+(i===0?' disabled':'')+'>'+UP+'</button>'+
+      '<button type="button" class="icon-btn" data-mv="1" aria-label="Move '+esc(lab)+' down"'+(i===cs.length-1?' disabled':'')+'>'+DOWN+'</button>'+
+      '<input type="checkbox" aria-label="Include '+esc(orig)+'" title="Include in the network"'+(c.keep?' checked':'')+'>'+
+      (merged?'<span class="mg">merged with '+esc(g.names[nb])+'</span>':lab!==orig&&c.keep?'<span class="mg">renamed from '+esc(orig)+'</span>':'')+'</li>';}).join('');
+  var kept=cs.filter(function(c){return c.keep;}).length,out=cs.length-kept,mg=kept-g.names.length,ch=codesChanged(res,cs);
+  $('#codes-note').textContent=ch?plural(cs.length,'code')+' \u2192 '+plural(g.names.length,'behaviour')+(mg?' \u00b7 '+mg+' merged':'')+(out?' \u00b7 '+out+' left out':'')+(kept?'':' \u00b7 include at least one code to build the network')+'.':'';
+  $('#codes-reset').hidden=!ch;}
+function spanOf(res){var per=[],mx=0;
+  res.ev.forEach(function(e){var end=e.e!=null&&e.e>e.s?e.e:e.s;if(res.clock){var p=per[e.l]||(per[e.l]={a:Infinity,b:-Infinity});p.a=Math.min(p.a,e.s);p.b=Math.max(p.b,end);}else mx=Math.max(mx,end);});
+  if(res.clock)per.forEach(function(p){if(p)mx=Math.max(mx,p.b-p.a);});return mx;}
+var ICON={warn:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.8 15 14H1z" stroke-linejoin="round"/><path d="M8 6v3.6M8 11.4v.4" stroke-linecap="round"/></svg>',
+  info:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 4.6v.4" stroke-linecap="round"/></svg>',
+  ok:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.4"/><path d="m5.2 8.2 2 2 3.8-4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+var ROLE_LBL={learner:'Learner',behaviour:'Behaviour',start:'Start',end:'End',group:'Group'};
+function drawCheck(){var pd=pending,res=pd.res,tb=pd.tb,T=tokens(),ok=!res.error;
+  $('#src-name').textContent=pd.name;
+  ROLES.forEach(function(k){var sel=$('#map-'+k),h='<option value="-1">'+(k==='end'||k==='group'?'None':'Choose a column')+'</option>';
+    if(tb)tb.names.forEach(function(n,i){h+='<option value="'+i+'">'+esc(n||'Column '+(i+1))+'</option>';});
+    sel.innerHTML=h;sel.value=String(pd.idx[k]>=0?pd.idx[k]:-1);sel.disabled=!tb;
+    sel.parentNode.classList.toggle('miss',!!tb&&k!=='end'&&k!=='group'&&!(pd.idx[k]>=0));});
+  $('#map-unit').value=pd.unit||'min';$('#unit-row').hidden=!(ok&&res.nums>0);
+  setStatus(ok?'Read '+plural(res.ev.length,'episode')+' from '+plural(res.learners.length,'learner')+', '+plural(res.behaviours.length,'behaviour')+'.':res.error,!ok);
+  var roleOf={};ROLES.forEach(function(k){if(pd.idx[k]>=0)roleOf[pd.idx[k]]=k;});
+  var pv='',badShown=0;
+  if(tb){pv='<thead><tr><th scope="col" class="ln">Line</th>'+tb.names.map(function(n,i){var r=roleOf[i];return '<th scope="col"'+(r?'':' class="off"')+'>'+esc(n||'Column '+(i+1))+(r?'<span class="tag">'+ROLE_LBL[r]+'</span>':'')+'</th>';}).join('')+'</tr></thead><tbody>';
+    tb.rows.slice(0,8).forEach(function(r,j){var good=!ok||rowOk(r,pd.idx);if(!good)badShown++;
+      pv+='<tr'+(good?'':' class="bad"')+'><td class="ln">'+tb.nums[j]+'</td>'+tb.names.map(function(_,i){return '<td'+(roleOf[i]?'':' class="off"')+'>'+esc(r[i]==null?'':r[i])+'</td>';}).join('')+'</tr>';});
+    pv+='</tbody>';}
+  $('#preview').innerHTML=pv;
+  $('#pv-note').textContent=tb?'Showing '+Math.min(8,tb.rows.length)+' of '+plural(tb.rows.length,'row')+'.'+(badShown?' Rows in red can’t be read.':''):'';
+  var tiles=ok?[[res.ev.length,'episodes read'+(res.skipped?' of '+res.rows:'')],[res.learners.length,'learners'],[res.behaviours.length,'behaviours'],[tp(spanOf(res),timeUnit(spanOf(res))),res.clock?'longest session':'last time in the log']]:[];
+  $('#tiles').innerHTML=tiles.map(function(t){return '<div class="tile"><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></div>';}).join('')||'<p class="hint" style="margin:0">Choose the columns to see a summary.</p>';
+  if(ok&&pd.codes)renderCodes();else{$('#codes').innerHTML='';$('#chips').innerHTML='';$('#codes-note').textContent='';$('#codes-reset').hidden=true;}
+  var W=[];
+  if(!ok)W.push(['warn',tb?'Pick the learner, behaviour and start columns above to continue.':'Go back and load a file with a header row and at least one data row.']);
+  else{
+    if(res.skipped)W.push(['warn',plural(res.skipped,'row')+' can’t be read and will be skipped (line'+(res.bad.length>1?'s ':' ')+res.bad.join(', ')+(res.skipped>res.bad.length?', …':'')+'). Each row needs a learner, a behaviour and a start time.']);
+    if(res.two)W.push(['warn','Times such as 09:12 are read as minutes:seconds. If yours mean hours:minutes, add seconds (09:12:00).']);
+    if(res.neg)W.push(['warn',plural(res.neg,'episode')+' end'+(res.neg===1?'s':'')+' before '+(res.neg===1?'it starts':'they start')+'. '+(res.neg===1?'It':'They')+' will run until the learner’s next episode instead.']);
+    var nb=pd.codes?codeGroups(res,pd.codes).names.length:res.behaviours.length;
+    if(nb>10)W.push(['warn',nb+' behaviours. Above 10 the circle gets crowded and colours repeat; merge or leave out codes under Behaviours.']);
+    if(res.groups){var gc=res.groups.map(function(){return 0;});res.lgroup.forEach(function(g){if(g!=null)gc[g]++;});
+      W.push(['info',res.groups.length<2?'The group column has only one value, so there is nothing to compare.':'Groups: '+res.groups.slice(0,6).map(function(g,i){return g+' ('+plural(gc[i],'learner')+')';}).join(', ')+(res.groups.length>6?', …':'')+'. Compare them with Learners → Groups side by side.']);
+      if(res.gConf)W.push(['warn',plural(res.gConf,'row')+' put a learner in a different group from their first row; each learner keeps their first group.']);}
+    if(!res.hasEnd)W.push(['info','No end column: each episode lasts until the learner’s next one starts, so each learner’s last episode counts as 0 minutes.']);
+    if(res.nums)W.push(['info','Plain numbers in the time columns are read as '+UNIT_NAME[res.unit]+(res.unit==='s'||res.unit==='ms'?(res.clock?' (they look like Unix timestamps)':''):'')+'. Change this under Columns if that is wrong.']);
+    W.push(['info',res.clock?'Clock times or timestamps found, so each learner will start at zero. You can change this under Settings → Time.':'Times are read from the start of the session.']);
+    if(W.every(function(w){return w[0]==='info';}))W.unshift(['ok','Every row could be read.']);}
+  $('#warns').innerHTML=W.map(function(w){return '<li class="'+w[0]+'">'+ICON[w[0]]+'<span>'+esc(w[1])+'</span></li>';}).join('');}
+function mapFromUI(){var idx={};ROLES.forEach(function(k){idx[k]=+$('#map-'+k).value;});return idx;}
+function mapNames(){var m={};if(pending&&pending.tb){ROLES.forEach(function(k){if(pending.idx[k]>=0)m[k]=pending.tb.names[pending.idx[k]];});m.unit=pending.unit;}return m;}
+function mapFromNames(text,m){if(!m||typeof m!=='object')return null;var tb=readTable(text);if(tb.error)return null;var idx={};
+  ROLES.forEach(function(k){idx[k]=typeof m[k]==='string'?tb.names.indexOf(m[k]):-1;});return idx.learner>=0&&idx.behaviour>=0&&idx.start>=0?idx:null;}
+function loadText(text,name){startMsg('');$('#data').value=text;analyse(text,name,null);showStage('check',true);}
+function readFile(f){if(!f)return;
+  if(/\.(xlsx|xlsm|xls|ods|numbers)$/i.test(f.name)){showStage('start');startMsg('Spreadsheet files can’t be read directly. Save the sheet as CSV (in Excel: File → Save As → CSV) and load that file.');return;}
+  var rd=new FileReader();rd.onload=function(){loadText(String(rd.result),f.name);};
+  rd.onerror=function(){showStage('start');startMsg('That file couldn’t be read. Try saving it as CSV.');};rd.readAsText(f);}
+
+var keepSaved=false; // true while ?sample shows the sample, so a saved log is not replaced
+function build(fromUser){var text=$('#data').value;
+  if(!pending||pending.text!==text)analyse(text,'Pasted data',null);
+  var res=pending.res;
+  if(res.error){setStatus(res.error,true);showStage('check',fromUser);return false;}
+  P=applyCodes(res,pending.codes);
+  if(!P.ev.length){P=null;setStatus('Include at least one behaviour (under Behaviours) to build the network.',true);showStage('check',fromUser);return false;}
+  saveCodes();if(fromUser){S.align=P.clock;$('#s-align').checked=S.align;}
+  grp=-1;setupGroups();
+  selected=null;stopPlay();derive();view={t0:0,t1:D.L,frame:-1};buildFrames();
+  dsName=pending.name;$('#ds-name').textContent=dsName;
+  $('#summary').textContent=P.ev.length+' episodes from '+plural(P.learners.length,'learner')+', '+plural(P.behaviours.length,'behaviour')+' · session '+tr(0,D.L)+(P.skipped?' · '+plural(P.skipped,'row')+' skipped':'');
+  if(text.length<1500000&&!keepSaved){store('tona-data',text);store('tona-name',pending.name);store('tona-map',mapNames());}
+  showStage('explore',fromUser);return true;}
+function rederive(){if(!P)return;stopPlay();derive();var L=D.L;buildFrames();
+  if(view.frame===-1)view={t0:0,t1:L,frame:-1};else if(view.frame>=0){var n=Math.ceil(L/D.fr-1e-9);if(view.frame<n)view={t0:view.frame*D.fr,t1:Math.min((view.frame+1)*D.fr,L),frame:view.frame};else view={t0:0,t1:L,frame:-1};}
+  else{view.t1=Math.min(view.t1,L);view.t0=Math.min(view.t0,view.t1-1);if(view.t0<0)view.t0=0;}
+  render();}
+
+function readSettingsUI(){S.window=+$('#s-window').value;S.thick=$('#s-thick').value;S.scope=$('#s-scope').value;S.minShare=+$('#s-min').value;S.minLearners=+$('#s-minl').value;S.stab=$('#s-stab').checked;S.loops=$('#s-loops').checked;S.merge=$('#s-merge').checked;S.align=$('#s-align').checked;S.norm=$('#s-norm').checked;
+  var len=parseFloat($('#s-len').value);S.sessionLen=isFinite(len)&&len>0?len:0;S.slice=+$('#s-slice').value;S.frame=+$('#s-frame').value;S.theme=$('#s-theme').value;}
+function writeSettingsUI(){$('#s-window').value=String(S.window);$('#s-thick').value=S.thick;$('#s-scope').value=S.scope;$('#s-min').value=String(S.minShare);$('#s-minl').value=String(S.minLearners);$('#s-stab').checked=S.stab;$('#s-loops').checked=S.loops;$('#s-merge').checked=S.merge;$('#s-align').checked=S.align;$('#s-norm').checked=!!S.norm;$('#s-len').disabled=!!S.norm;
+  $('#s-len').value=S.sessionLen>0?String(S.sessionLen):'';if(D)timeSelects();else{$('#s-slice').value=String(S.slice);$('#s-frame').value=String(S.frame);}$('#s-theme').value=S.theme;settingBadges();}
+function settingBadges(){Array.prototype.forEach.call(document.querySelectorAll('details.grp[data-keys]'),function(d){
+    var n=d.getAttribute('data-keys').split(' ').filter(function(k){return S[k]!==DEF[k];}).length,sm=d.querySelector('summary'),b=sm.querySelector('.chg');
+    if(!b){b=document.createElement('span');b.className='chg';sm.appendChild(b);}b.textContent=n?n+' changed':'';});}
+function applyTheme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);}
+
+/* ---------- sample ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function clockStr(min){var s=Math.round(min*60)+9*3600,h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(function(v){return ('0'+v).slice(-2);}).join(':');}
+function sampleCSV(){var rnd=mulberry32(610),Bn=['Planning','Monitoring','Debugging','Help seeking','Evaluation'],dur=[[1,3],[0.5,1.6],[1.5,4.5],[0.6,1.8],[1,3]],lines=['learner,behaviour,start,end'];
+  function wts(t){return [0.3+6*Math.exp(-t/7),1.1,0.5+3.2*Math.exp(-Math.pow((t-30)/12,2)),0.08+1.3*Math.exp(-Math.pow((t-37)/5,2)),0.2+3.5*Math.exp(-(60-t)/7)];}
+  for(var s=1;s<=30;s++){var t=rnd()*0.8,prev=-1,id='S'+('0'+s).slice(-2);
+    while(t<59){var w=wts(t);if(prev>=0)w[prev]*=0.35;var tot=w.reduce(function(a,b){return a+b;},0),r=rnd()*tot,b=0;while(b<w.length-1&&r>w[b]){r-=w[b];b++;}
+      var e=Math.min(60,t+dur[b][0]+rnd()*(dur[b][1]-dur[b][0]));lines.push(id+','+Bn[b]+','+clockStr(t)+','+clockStr(e));prev=b;t=e+(rnd()<0.55?rnd()*0.9:0);}}
+  return lines.join('\n');}
+var TEMPLATE=['learner,behaviour,start,end','S01,Planning,09:00:00,09:02:40','S01,Monitoring,09:02:40,09:03:30','S01,Debugging,09:03:45,09:07:10','S01,Help seeking,09:07:10,09:08:05','S01,Evaluation,09:08:05,09:10:00','S02,Planning,09:00:20,09:01:50','S02,Debugging,09:01:50,09:06:30','S02,Monitoring,09:06:30,09:07:15'].join('\n')+'\n';
+
+/* ---------- export ---------- */
+function svgString(withFont){var svg=$('#net').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var vb=svg.getAttribute('viewBox').split(' ');svg.setAttribute('width',vb[2]);svg.setAttribute('height',vb[3]);svg.removeAttribute('style');
+  Array.prototype.forEach.call(svg.querySelectorAll('[tabindex]'),function(n){n.removeAttribute('tabindex');n.removeAttribute('role');});
+  svg.classList.remove('hov');Array.prototype.forEach.call(svg.querySelectorAll('.on'),function(n){n.classList.remove('on');});
+  Array.prototype.forEach.call(svg.querySelectorAll('[data-tip]'),function(n){var t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=n.getAttribute('data-tip');n.insertBefore(t,n.firstChild);n.removeAttribute('data-tip');});
+  var s=new XMLSerializer().serializeToString(svg);
+  if(withFont)s=s.replace(/(<svg[^>]*>)/,'$1<style>@import url(\'https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;display=swap\');</style>');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+s;}
+function fname(ext){var gs=grp==='cmp'?'groups ':typeof grp==='number'&&grp>=0&&P&&P.groups?P.groups[grp]+' ':'',sl=(dsLabel()+' '+gs).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);return 'temporal-network-'+(sl?sl+'-':'')+tnum(view.t0)+'-'+tnum(view.t1)+TU.k+'.'+ext;}
+var standalone=!(window.claude&&typeof window.claude.use==='function');
+// A page served in a sandbox without downloads (such as an anonymised review mirror) has an opaque origin over http(s).
+// A download link does nothing there, so the file is shown in a dialog to save with the browser's own commands.
+var sandboxed=(function(){try{return window.origin==='null'&&/^https?:$/.test(location.protocol);}catch(e){return false;}})();
+function showSave(filename,data){return new Promise(function(res,rej){var body=$('#save-body'),d=$('#save-dlg');body.innerHTML='';$('#save-t').textContent='Save '+filename;
+  function say(t){var p=document.createElement('p');p.textContent=t;body.appendChild(p);}
+  function img(src){var i=new Image();i.src=src;i.alt=filename;body.appendChild(i);}
+  if(/\.html$/.test(filename))say('Press Ctrl+S (\u2318S on a Mac) and save this page as \u201cWebpage, HTML only\u201d. The saved file is the whole tool and runs offline.');
+  else if(/\.png$/.test(filename)){say('Right-click the image and choose \u201cSave image as\u2026\u201d.');var fr=new FileReader();fr.onload=function(){img(fr.result);};fr.readAsDataURL(data);}
+  else if(/\.svg$/.test(filename)){say('Right-click the image and choose \u201cSave image as\u2026\u201d.');img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data));}
+  else{say('Copy the text below and save it as '+filename+'.');var ta=document.createElement('textarea');ta.readOnly=true;ta.value=data;body.appendChild(ta);
+    var b=document.createElement('button');b.textContent='Copy';b.addEventListener('click',function(){copyText(data,'Copied.');});body.appendChild(b);}
+  if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');
+  rej({code:'declined'});});}
+function closeSave(){var d=$('#save-dlg');if(typeof d.close==='function'&&d.open)d.close();else d.removeAttribute('open');}
+function browserSave(filename,data){return new Promise(function(res,rej){try{var mime=/\.png$/.test(filename)?'image/png':/\.svg$/.test(filename)?'image/svg+xml;charset=utf-8':/\.html$/.test(filename)?'text/html;charset=utf-8':'text/csv;charset=utf-8';
+  var blob=data instanceof Blob?data:new Blob([data],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},4000);res();}catch(e){rej({code:'browser_error'});}});}
+function saveFile(filename,data,btn){var saver=downloads?function(){return downloads.save({filename:filename,data:data});}:(standalone?function(){return sandboxed?showSave(filename,data):browserSave(filename,data);}:null);if(!saver)return;var old=btn.innerHTML;btn.textContent='Saving…';
+  saver().then(function(){btn.textContent='Saved';setTimeout(function(){btn.innerHTML=old;},1400);},function(err){btn.innerHTML=old;var code=err&&err.code;
+    if(code==='declined')return;$('#exp-note').hidden=false;$('#exp-note').textContent=code==='rate_limited'?'A save prompt is already open. Finish that one first.':'That file couldn\'t be saved here ('+(code||'unknown error')+').';});}
+// In "groups side by side" the export is one SVG with every group panel; otherwise it is the main figure.
+function exportSVG(withFont){if(grp==='cmp'&&CMP&&CMP.length){var cols=CMP.length<=2?CMP.length:CMP.length<=4?2:3,rows=Math.ceil(CMP.length/cols),y=0,parts=[],TW=800*cols,T=tokens();
+    for(var r=0;r<rows;r++){var rw=CMP.slice(r*cols,r*cols+cols),rh=Math.max.apply(null,rw.map(function(x){return x.m.H;}));rw.forEach(function(x,i){parts.push('<svg x="'+(i*800)+'" y="'+y+'" width="800" height="'+x.m.H+'" viewBox="0 0 800 '+x.m.H+'">'+x.m.inner+'</svg>');});y+=rh;}
+    var str='<svg xmlns="http://www.w3.org/2000/svg" width="'+TW+'" height="'+y+'" viewBox="0 0 '+TW+' '+y+'" font-family="'+CMP[0].m.font+'"><title>Integrated temporal networks by group</title><rect width="'+TW+'" height="'+y+'" fill="'+T.bg+'"/>'+parts.join('')+'</svg>';
+    if(withFont)str=str.replace(/(<svg[^>]*>)/,'$1<style>@import url(\'https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;display=swap\');</style>');
+    return {str:'<?xml version="1.0" encoding="UTF-8"?>\n'+str,w:TW,h:y};}
+  var vb=$('#net').getAttribute('viewBox').split(' ');return {str:svgString(withFont),w:+vb[2],h:+vb[3]};}
+function savePNG(btn){var ex=exportSVG(false),str=ex.str,w=ex.w,h=ex.h,sc=2;
+  var img=new Image(),url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'}));
+  img.onload=function(){var cv=document.createElement('canvas');cv.width=w*sc;cv.height=h*sc;var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,w*sc,h*sc);URL.revokeObjectURL(url);
+    cv.toBlob(function(b){if(b)saveFile(fname('png'),b,btn);},'image/png');};
+  img.onerror=function(){URL.revokeObjectURL(url);$('#exp-note').hidden=false;$('#exp-note').textContent='The PNG couldn\'t be drawn here. Save the SVG instead.';};
+  img.src=url;}
+
+/* ---------- dataset name ---------- */
+// The name shown on the figure: generic names ("Pasted data") and file extensions are left out.
+function dsLabel(){var n=String(dsName||'').trim().replace(/\.(csv|tsv|txt)$/i,'');if(/^(pasted data|dropped text|saved log)$/i.test(n))return '';return n.length>42?n.slice(0,41)+'\u2026':n;}
+function startRename(){var h=$('#ds-name'),before=dsName;h.setAttribute('contenteditable','true');h.focus();
+  try{var r=document.createRange();r.selectNodeContents(h);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);}catch(e){}
+  function done(keep){h.removeEventListener('keydown',onKey);h.removeEventListener('blur',onBlur);h.setAttribute('contenteditable','false');
+    var v=keep?h.textContent.replace(/\s+/g,' ').trim():'';dsName=v||before;h.textContent=dsName;if(pending)pending.name=dsName;store('tona-name',dsName);render();}
+  function onKey(e){if(e.key==='Enter'){e.preventDefault();done(true);}else if(e.key==='Escape'){e.preventDefault();done(false);}}
+  function onBlur(){done(true);}
+  h.addEventListener('keydown',onKey);h.addEventListener('blur',onBlur);}
+
+/* ---------- numbers export ---------- */
+// One row per behaviour and per link in the current window, in plain minutes, for R, Python or a spreadsheet.
+function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function numbersCSV(list){var avg=S.scope==='avg',tu=S.norm?'_pct':'_min',rows=[['group','kind','from','to','value','unit','percent_of_window','learners','learners_total','mean_time'+tu,'peak_slice','shown_in_figure','stability','window_start'+tu,'window_end'+tu]];
+  list.forEach(function(c){var g=c.groupName||'all',cap=(c.t1-c.t0)*(avg?1:c.n),shown={};c.shown.forEach(function(e){shown[e.f+'>'+e.t]=1;});
+    P.behaviours.forEach(function(name,b){rows.push([g,'behaviour',name,'',Math.round(c.mins[b]*100)/100,(S.norm?'% of session':'min')+(avg?' per learner':' total'),cap>0?Math.round(1000*c.mins[b]/cap)/10:0,c.nlb[b],c.n,'',peakSlice(c,b)||'','yes','',fmtMin(c.t0),fmtMin(c.t1)]);});
+    c.edges.slice().sort(function(a,b){return b.w-a.w;}).forEach(function(e){var k=e.f+'>'+e.t,st=c.stab&&c.stab.map[k];rows.push([g,'link',P.behaviours[e.f],P.behaviours[e.t],Math.round(e.w*1000)/1000,unitLabel().replace(/^min /,'minutes '),'',e.nl,c.n,r1(e.mean),'',shown[k]?'yes':'no',st?Math.round(st.p*100)/100:'',fmtMin(c.t0),fmtMin(c.t1)]);});});
+  return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n')+'\n';}
+function numbersNow(){if(grp==='cmp'&&CMP){var sc=S.scope;S.scope='avg';try{return numbersCSV(CMP.map(function(x){return x.c;}));}finally{S.scope=sc;}}return numbersCSV([lastC]);}
+
+/* ---------- hover card ---------- */
+function hideTip(){var t=$('#tip');if(t)t.hidden=true;}
+function miniBars(vals,cols,mark){var mx=Math.max.apply(null,vals.concat([0]))||1,n=vals.length,w=100/n,out='';
+  vals.forEach(function(v,i){var h=v>0?Math.max(1,26*v/mx):0;out+='<rect x="'+f1(i*w+w*0.12)+'" y="'+f1(28-h)+'" width="'+f1(w*0.76)+'" height="'+f1(h)+'" fill="'+cols[i]+'"'+(mark&&!mark[i]?' fill-opacity="0.3"':'')+'/>';});
+  return '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'+out+'</svg>';}
+function edgeCard(e,sub){var c=lastC,T=tokens(),A=P.behaviours[e.f],B=P.behaviours[e.t],cols=e.bins.map(function(v,i){return ramp(Math.min(c.t1,c.t0+(i+0.5)*c.sl)/c.L,T.ramp);});
+  return '<b>'+esc(A)+' \u2192 '+esc(e.f===e.t?A+' (repeat)':B)+'</b><div>'+esc(fw(e.w)+' '+unitLabel())+' \u00b7 '+esc(when(e.mean))+'</div>'+(c.lift?'<div class="m">Seen '+Math.round(e.cnt)+' times; '+fmt(e.exp)+' expected by chance</div>':'')+
+    (c.stab&&c.stab.map[e.f+'>'+e.t]?(function(st){return '<div class="m">Holds up in '+Math.round(st.p*100)+'% of '+c.stab.B+' resamples'+(st.p<STAB_HOLD?' \u2014 unstable':'')+' \u00b7 90% range '+esc(fw(st.lo))+'\u2013'+esc(fw(st.hi))+'</div>';})(c.stab.map[e.f+'>'+e.t]):'')+
+    '<div class="m">Made by '+e.nl+' of '+plural(c.n,'learner')+(e.nl<=Math.max(2,c.n*0.15)?' \u2014 only a few, read with care':'')+'</div>'+
+    miniBars(e.bins,cols)+'<div class="ax"><span>'+esc(tp(c.t0))+'</span><span>when it happened</span><span>'+esc(tp(c.t1))+'</span></div>'+(sub?'<div class="m" style="margin-top:4px">'+esc(sub)+'</div>':'');}
+function nodeCard(b,sub){var c=lastC,T=tokens(),avg=S.scope==='avg',cap=(c.t1-c.t0)*(avg?1:c.n),col=T.pal[b%T.pal.length],inW=[];
+  for(var k=0;k<c.NS;k++){var s0=k*c.sl,s1=Math.min((k+1)*c.sl,c.L);inW.push(s1>c.t0&&s0<c.t1);}
+  var pk=peakSlice(c,b);
+  return '<b>'+esc(P.behaviours[b])+'</b><div>'+esc(ta(c.mins[b])+(avg?' per learner':' in total'))+' \u00b7 '+(cap>0?Math.round(100*c.mins[b]/cap):0)+'% of the window</div>'+
+    '<div class="m">'+(pk?'Peak '+esc(pk)+' \u00b7 ':'')+c.nlb[b]+' of '+plural(c.n,'learner')+' spent time in it</div>'+
+    miniBars(c.shr[b],c.shr[b].map(function(){return col;}),inW)+'<div class="ax"><span>'+esc(tp(0))+'</span><span>share of each '+esc(td(c.sl))+' slice</span><span>'+esc(tp(c.L))+'</span></div>'+(sub?'<div class="m" style="margin-top:4px">'+esc(sub)+'</div>':'');}
+function placeTip(ev){var t=$('#tip'),box=$('#figbox');if(!t||t.hidden||!ev||ev.clientX==null)return;var r=box.getBoundingClientRect(),x=ev.clientX-r.left+box.scrollLeft+16,y=ev.clientY-r.top+16,w=t.offsetWidth||250,h=t.offsetHeight||120;
+  if(x+w>box.scrollLeft+r.width-4)x=ev.clientX-r.left+box.scrollLeft-w-16;if(y+h>r.height-4)y=Math.max(4,ev.clientY-r.top-h-16);t.style.left=Math.max(4,x)+'px';t.style.top=y+'px';}
+// Pointing at an arrow lights it and its two discs; pointing at a disc lights its links and neighbours.
+function onHover(ev){var svg=$('#net'),el=ev.target&&ev.target.closest?ev.target.closest('.edge,[data-b]'):null;
+  if(!el||!lastC||!P){if(hoverKey!=null){hoverKey=null;svg.classList.remove('hov');Array.prototype.forEach.call(svg.querySelectorAll('.on'),function(n){n.classList.remove('on');});hideTip();}return;}
+  var part=ev.target.closest('[data-tip]'),sub=part&&part!==el?part.getAttribute('data-tip'):'',key=(el.classList.contains('edge')?'e':'n')+(el.getAttribute('data-k')||el.getAttribute('data-b'))+'|'+sub;
+  if(key!==hoverKey){hoverKey=key;Array.prototype.forEach.call(svg.querySelectorAll('.on'),function(n){n.classList.remove('on');});svg.classList.add('hov');el.classList.add('on');var html='';
+    if(el.classList.contains('edge')){var e=EDGE[el.getAttribute('data-k')];if(!e)return;[e.f,e.t].forEach(function(b){var n=svg.querySelector('[data-b="'+b+'"]');if(n)n.classList.add('on');});html=edgeCard(e,sub);}
+    else{var b=+el.getAttribute('data-b');Object.keys(EDGE).forEach(function(k){var e2=EDGE[k];if(e2.f!==b&&e2.t!==b)return;var g=svg.querySelector('.edge[data-k="'+k+'"]');if(g)g.classList.add('on');[e2.f,e2.t].forEach(function(x){var n=svg.querySelector('[data-b="'+x+'"]');if(n)n.classList.add('on');});});html=nodeCard(b,sub);}
+    var t=$('#tip');t.innerHTML=html;t.hidden=false;}
+  placeTip(ev);}
+
+/* ---------- caption and copying ---------- */
+function copyText(t,okMsg){var fail='Copying isn’t allowed here. Select the text and copy it yourself.';
+  function fallback(){try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    var ok=typeof document.execCommand==='function'&&document.execCommand('copy');ta.remove();toast(ok?okMsg:fail);}catch(e){toast(fail);}}
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText(t).then(function(){toast(okMsg);},fallback);else fallback();}
+// The reporting details a reader needs to interpret the figure (sample, window, link window, weights, alignment, merging, coverage).
+function caption(c){var avg=S.scope==='avg',w=Math.max(2,S.window|0),cap=(c.t1-c.t0)*(avg?1:c.n),coded=c.mins.reduce(function(a,b){return a+b;},0),
+  wt=S.thick==='lift'?'times more often than chance (observed \u00f7 expected transitions, given how often each code occurs; pairs seen fewer than '+LIFT_MIN+' times are left out)':(S.thick==='count'?'transitions':'time spent in B')+(avg?' per learner':' across the class');
+  return 'Integrated temporal network (descriptive) of coded episodes from '+plural(c.n,'learner')+(c.groupName?' in group '+c.groupName:'')+', '+tr(c.t0,c.t1)+' of a session lasting '+tp(c.L)+(view.frame>=0?' (frame '+(view.frame+1)+' of '+Math.ceil(c.L/D.fr-1e-9)+')':'')+'. '+
+    'Disc area is proportional to the share of the window spent in each behaviour ('+(avg?'mean per learner':'class total')+'); the ring of bars around each disc shows the share of each '+td(c.sl)+' slice of the session spent in that behaviour, read clockwise from '+tp(0)+' at the top. '+
+    'An arrow A \u2192 B means B began within '+(w-1)+' action'+(w>2?'s':'')+' after A (moving window, w = '+w+'). '+
+    (S.edgeStyle==='swell'?(S.thick==='lift'?'Line strength shows '+wt+'. ':'')+'Each arrow doubles as a timeline of the window: it swells in proportion to the '+(S.thick==='lift'?'transitions per learner':wt)+' in each '+td(c.sl)+' slice, coloured from early (violet) to late (amber), and fainter arrows are weaker links. ':'Arrow width shows '+wt+' and colour shows the mean '+tword()+' of the link, from early (violet) to late (amber). ')+
+    (S.norm?'Each learner’s session is stretched to 0–100% (normalised time)':'Learners '+(S.align?'are aligned to their own first event':'share one clock'))+'; back-to-back repeats are '+(S.merge?'merged':'not merged')+'; '+linkNote(c).replace(/\.$/,'').replace(/^./,function(m){return m.toLowerCase();})+'; self-loops are '+(S.loops?'shown':'hidden')+'. '+
+    'Coded behaviours cover '+fmt(coded/af())+' of '+ta(cap)+(avg?' per learner':'')+' in the window.'+(c.stab?' A stability check resampled learners '+c.stab.B+' times; dashed links with hollow arrowheads are shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples.':'')+' No statistical tests are involved.';}
+function captionCompare(){var sc=S.scope;S.scope='avg';try{var first=CMP[0].c,rest=caption(first),i=rest.indexOf('. ');rest=i>=0?rest.slice(i+2):rest;
+  return 'Integrated temporal networks (descriptive) for '+CMP.length+' groups side by side ('+CMP.map(function(x){return x.c.groupName+': '+plural(x.c.n,'learner');}).join('; ')+'), '+tr(first.t0,first.t1)+'. All panels share their scales: per-learner values, the same link threshold, and the same disc, ring and arrow sizes. '+rest.replace(' No statistical tests are involved.',' Differences between groups are exploratory; no statistical tests are involved.');}finally{S.scope=sc;}}
+
+/* ---------- AI reading ---------- */
+// Optional and off until the user asks. Only figureBrief() leaves the page: aggregated numbers behind the current
+// figure plus the fixed instructions in AI_SYS. Raw rows and learner IDs are never sent.
+var AI_PROV={
+  anthropic:{model:'claude-opus-5-5',models:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-4-5'],key:true},
+  openai:{url:'https://api.openai.com/v1',models:[],key:true},
+  local:{url:'http://localhost:11434/v1',models:['llama3.1','qwen2.5','gemma2','mistral'],key:false}};
+var AI_SYS=['You help learning-analytics researchers read one figure: a integrated temporal network made with the Integrated Temporal Network builder from a coded episode log, for example self-regulated learning codes, collaboration moves or clickstream events, over a session of minutes, hours or days. You receive the numbers behind the figure, not the image, and possibly a short description of the data from the researcher.',
+  '',
+  'How the figure encodes the data:',
+  '- Disc area = share of the time window spent in a behaviour (mean per learner unless stated as a class total).',
+  '- Clock ring around each disc = one bar per slice of the whole session, the session start at the top, clockwise; a longer bar means more of that slice was spent in the behaviour.',
+  '- Arrow A → B = B started within the link window after A in a learner’s sequence of episodes (ONA-style moving window). The link’s time is when B started.',
+  '- Timeline arrows swell in the slices of the window where the link happened, coloured early (violet) to late (amber). Loops = a behaviour followed by itself.',
+  '- The tool is descriptive: no normalisation, dimensional reduction or statistical tests. Values are averages (or totals) and can hide very different learners.',
+  '',
+  'Write a short reading of about 250–400 words in Markdown, using these headings:',
+  '### What the figure shows — time spent, timing within the session, order, and how time and order combine. Quote the numbers you rely on.',
+  '### Worth a closer look — two or three patterns, each with at least one alternative explanation (coding scheme, task design, window or slice choice, uneven learners, a short or thin window).',
+  '### Cautions — data or settings that limit the reading, such as uncoded time, few episodes in the window, merged repeats, the link window size, or averages hiding heterogeneity.',
+  '### Checks to run next — concrete checks in this tool or elsewhere: other link windows or frames, per-learner views, and ONA or permutation tests before comparing groups.',
+  'If the researcher asks a question, answer it first under the heading ### Your question, within the same limits.',
+  '',
+  'Rules: describe what the figure shows; do not claim causes, effects on learning, statistical significance or predictions. Say “in this sample” and “on average” where it applies. If the data are too thin to say something, say so. Use the researcher’s description to name things sensibly, but do not invent facts about the study. Use British spelling and the same time units as the data.'].join('\n');
+var AI=null,aiKeys={},aiCtl=null,aiFor=null,aiRaw='';
+function aiDefaults(){return {prov:'anthropic',remember:false,ctx:'',anthropic:{model:AI_PROV.anthropic.model},openai:{url:AI_PROV.openai.url,model:''},local:{url:AI_PROV.local.url,model:''}};}
+function aiLoad(){AI=aiDefaults();aiKeys={};var s=load('tona-ai');
+  if(s&&typeof s==='object'){if(AI_PROV[s.prov])AI.prov=s.prov;AI.remember=s.remember===true;if(typeof s.ctx==='string')AI.ctx=s.ctx;
+    Object.keys(AI_PROV).forEach(function(p){var v=s[p];if(!v||typeof v!=='object')return;if(typeof v.model==='string')AI[p].model=v.model;if(p!=='anthropic'&&typeof v.url==='string'&&v.url)AI[p].url=v.url;});}
+  var k=load('tona-ai-key');if(AI.remember&&k&&typeof k==='object')Object.keys(AI_PROV).forEach(function(p){if(typeof k[p]==='string')aiKeys[p]=k[p];});}
+function aiSave(){store('tona-ai',AI);try{if(AI.remember)localStorage.setItem('tona-ai-key',JSON.stringify(aiKeys));else localStorage.removeItem('tona-ai-key');}catch(e){}}
+function aiEndpoint(){var p=AI.prov;return p==='anthropic'?'https://api.anthropic.com/v1/messages':String(AI[p].url||'').replace(/\/+$/,'')+'/chat/completions';}
+function aiHost(){try{return new URL(aiEndpoint()).host;}catch(e){return 'the endpoint you entered';}}
+function aiIsLocal(){return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(aiHost());}
+function aiSendTo(){$('#ai-sendto').innerHTML=ICON.info+'<span>'+(aiIsLocal()?'Sends the summary to '+esc(aiHost())+' on this computer, so nothing leaves your device.':'Sends the summary to <b>'+esc(aiHost())+'</b> when you press the button. That provider’s data policy applies.')+'</span>';}
+function aiWriteUI(){var p=AI.prov,d=AI_PROV[p];$('#ai-prov').value=p;$('#ai-url-row').hidden=p==='anthropic';$('#ai-url').value=p==='anthropic'?'':AI[p].url;
+  $('#ai-model').value=AI[p].model||'';$('#ai-model').placeholder=p==='anthropic'?d.model:p==='local'?'e.g. llama3.1 (see: ollama list)':'Model name from your provider';
+  $('#ai-models').innerHTML=d.models.map(function(m){return '<option value="'+esc(m)+'">';}).join('');
+  $('#ai-key-row').hidden=!d.key;$('#ai-remember-row').hidden=!d.key;$('#ai-key').value=aiKeys[p]||'';$('#ai-remember').checked=AI.remember;$('#ai-ctx').value=AI.ctx||'';
+  aiCfgSum();if(!(p==='anthropic'?aiKeys[p]:AI[p].model))$('#ai-cfg').open=true;
+  $('#ai-key-hint').textContent=p==='anthropic'?'From console.anthropic.com; sent only to Anthropic':'Leave blank if your endpoint needs none';aiSendTo();}
+function aiCfgSum(){var p=$('#ai-prov').value,m=$('#ai-model').value.trim()||(p==='anthropic'?AI_PROV.anthropic.model:'no model yet'),nm={anthropic:'Claude',openai:'OpenAI-compatible',local:'Local model'}[p];
+  $('#ai-cfg-sum').textContent='Model: '+nm+' \u00b7 '+m+(p==='anthropic'&&!$('#ai-key').value.trim()?' \u00b7 key needed':'');}
+function aiReadUI(){var p=AI.prov;AI[p].model=$('#ai-model').value.trim();if(p!=='anthropic')AI[p].url=$('#ai-url').value.trim();if(AI_PROV[p].key)aiKeys[p]=$('#ai-key').value.trim();AI.remember=$('#ai-remember').checked;AI.ctx=$('#ai-ctx').value.trim();}
+
+function viewName(c){return view.frame===-1?'whole session':(view.frame>=0?'frame '+(view.frame+1)+' of '+Math.ceil(c.L/D.fr-1e-9):'custom window');}
+function figureBrief(c){var avg=S.scope==='avg',u=avg?' per learner':' (class total)',cap=(c.t1-c.t0)*(avg?1:c.n),w=Math.max(2,S.window|0),o=[],eps=0,inWin=0;
+  D.seqs.forEach(function(q){eps+=q.length;q.forEach(function(x){if(x.s>=c.t0&&(x.s<c.t1||(c.t1>=c.L&&x.s<=c.t1)))inWin++;});});
+  function sl(k){return tr(k*c.sl,Math.min((k+1)*c.sl,c.L));}
+  var coded=c.mins.reduce(function(a,b){return a+b;},0),unitName={s:'seconds (s)',min:'minutes (\u2032 for points in the session, min for amounts)',h:'hours (h)',d:'days (d) for points in the session, hours (h) for amounts'}[TU.k];
+  o.push('FIGURE: integrated temporal network (descriptive) of a coded episode log.');
+  o.push('Time units: '+unitName+'.');
+  o.push('Data: '+plural(c.n,'learner')+', '+plural(eps,'episode')+', '+plural(c.B,'behaviour')+'; session length '+tp(c.L)+'.'+(D.filled?' '+plural(D.filled,'episode')+' had no usable end time and run until the learner\u2019s next episode.':''));
+  o.push('Window shown: '+tr(c.t0,c.t1)+' ('+viewName(c)+'); '+plural(inWin,'episode')+' start in it.');
+  o.push('Settings: link window w = '+w+' (B counts as following A when it starts within '+(w-1)+' action'+(w>2?'s':'')+' after A); arrow weight = '+(S.thick==='lift'?'observed \u00f7 expected transitions (times more often than chance; pairs seen fewer than '+LIFT_MIN+' times left out)':(S.thick==='count'?'transitions':'time spent in B ('+au()+')')+u)+'; '+linkNote(c).replace(/\.$/,'').replace(/^./,function(m){return m.toLowerCase();})+'; self-loops '+(S.loops?'shown':'hidden')+'; back-to-back repeats '+(S.merge?'merged':'not merged')+'; learners '+(S.norm?'each stretched to 0–100% of their own session (normalised time)':S.align?'aligned to their own first event':'on one shared clock')+'; clock-ring slice '+lenLbl(c.sl)+'.');
+  o.push('Coverage: coded behaviours fill '+fmt(coded/af())+' of '+ta(cap)+u+' in the window ('+(coded>cap*1.001?'episodes overlap':ta(cap-coded)+' uncoded')+').');
+  o.push('','BEHAVIOURS: time in the window'+u+', % of the window, busiest slice in the window, then the time profile over the whole session (% of each '+td(c.sl)+' slice spent in the behaviour, mean per learner'+(c.NS>24?'; empty slices left out':'')+').');
+  P.behaviours.forEach(function(name,b){var prof=[];for(var k=0;k<c.NS;k++){var pc=Math.round(c.shr[b][k]*100);if(pc>0||c.NS<=24)prof.push(sl(k)+' '+pc+'%');}
+    o.push('- '+name+': '+ta(c.mins[b])+', '+(cap>0?Math.round(100*c.mins[b]/cap):0)+'% of the window, '+c.nlb[b]+' of '+c.n+' learners, peak '+(peakSlice(c,b)||'none in this window')+'. Profile: '+(prof.join(', ')||'none')+'.');});
+  var es=c.shown.slice().sort(function(a,b){return b.w-a.w;}),MAX=30;
+  o.push('','LINKS drawn in the figure, strongest first ('+es.length+(c.edges.length>es.length?'; '+(c.edges.length-es.length)+' weaker links hidden':'')+'). Weight'+u+', average time when B started, then weight by '+td(c.sl)+' slice of the window (empty slices left out).');
+  es.slice(0,MAX).forEach(function(e){var bins=[];e.bins.forEach(function(v,i){if(v>0)bins.push(tr(c.t0+i*c.sl,Math.min(c.t1,c.t0+(i+1)*c.sl))+' '+fw(v));});
+    o.push('- '+P.behaviours[e.f]+' \u2192 '+(e.f===e.t?'itself':P.behaviours[e.t])+': '+fw(e.w)+', '+when(e.mean)+', made by '+e.nl+' of '+c.n+' learners'+(c.lift?'; seen '+Math.round(e.cnt)+' times vs '+fmt(e.exp)+' expected':'')+(c.stab&&c.stab.map[e.f+'>'+e.t]?'; holds up in '+Math.round(c.stab.map[e.f+'>'+e.t].p*100)+'% of resamples':'')+'. By slice: '+(bins.join(', ')||'none')+'.');});
+  if(es.length>MAX)o.push('- '+(es.length-MAX)+' weaker links not listed.');
+  if(!es.length)o.push('- None in this window.');
+  if(c.groupName)o.splice(3,0,'Learners: group "'+c.groupName+'" only ('+c.n+' of '+P.learners.length+' learners).');
+  if(c.stab)o.push('',stabNote(c));
+  if(grp==='cmp'&&CMP){o.push('','GROUPS side by side (per-learner values, shared scales; differences are exploratory):');
+    CMP.forEach(function(x){var g=x.c,tb=P.behaviours.map(function(n,b){return [n,g.mins[b]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,3),tl=g.shown.slice().sort(function(a,b){return b.w-a.w;}).slice(0,3);
+      o.push('- '+g.groupName+' ('+plural(g.n,'learner')+'): most time '+tb.map(function(t){return t[0]+' '+ta(t[1]);}).join(', ')+'; strongest links '+(tl.map(function(e){return P.behaviours[e.f]+' \u2192 '+P.behaviours[e.t]+' '+fw(e.w)+' (made by '+e.nl+')';}).join(', ')||'none')+'.');});}
+  o.push('','Figure footer: '+insights(c).join(' '));
+  return o.join('\n');}
+function aiPayload(c,q){var ctx=$('#ai-ctx').value.trim();return figureBrief(c)+(ctx?'\n\nABOUT THE DATA (from the researcher): '+ctx:'')+(q?'\n\nQUESTION FROM THE RESEARCHER: '+q:'');}
+
+// Claude is called through the Messages API directly (no SDK: the page is one file with no build step and must work offline).
+function aiRequest(user){var p=AI.prov,key=aiKeys[p]||'',model=AI[p].model||(p==='anthropic'?AI_PROV.anthropic.model:'');
+  if(p==='anthropic'){var h={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body={model:model,max_tokens:16000,stream:true,system:AI_SYS,messages:[{role:'user',content:user}]};
+    if(/^claude-(opus-5|sonnet-5|fable-5)/.test(model))body.output_config={effort:'medium'};
+    // If a safety classifier declines, the API retries on a fallback model inside the same call.
+    if(/^claude-(opus-5|sonnet-5-5|fable-5-1)/.test(model)){h['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default';}
+    return {url:aiEndpoint(),model:model,init:{method:'POST',headers:h,body:JSON.stringify(body)}};}
+  var h2={'content-type':'application/json'};if(key)h2.authorization='Bearer '+key;
+  return {url:aiEndpoint(),model:model,init:{method:'POST',headers:h2,body:JSON.stringify({model:model,stream:true,messages:[{role:'system',content:AI_SYS},{role:'user',content:user}]})}};}
+// Reads a server-sent event stream from either API shape (Anthropic content_block_delta, or OpenAI-style choices[].delta).
+function aiStream(res,onText){var st={stop:null},buf='';
+  function handle(d){var j;try{j=JSON.parse(d);}catch(e){return;}
+    if(j.type==='error'||(j.error&&!j.choices))throw new Error((j.error&&(j.error.message||j.error))||'The provider returned an error.');
+    if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta')onText(j.delta.text||'');
+    else if(j.type==='message_delta'&&j.delta&&j.delta.stop_reason)st.stop=j.delta.stop_reason;
+    else if(j.choices&&j.choices[0]){var ch=j.choices[0];if(ch.delta&&typeof ch.delta.content==='string')onText(ch.delta.content);if(ch.finish_reason)st.stop=ch.finish_reason==='length'?'max_tokens':ch.finish_reason;}}
+  function eat(chunk,final){buf+=chunk;var lines=buf.split(/\r?\n/);buf=final?'':lines.pop();lines.forEach(function(l){if(l.slice(0,5)==='data:'){var d=l.slice(5).trim();if(d&&d!=='[DONE]')handle(d);}});}
+  var ct=(res.headers&&typeof res.headers.get==='function'&&res.headers.get('content-type'))||'';
+  if(/json/.test(ct))return res.json().then(function(j){
+    if(j.content)j.content.forEach(function(b){if(b.type==='text')onText(b.text||'');});else if(j.choices&&j.choices[0]&&j.choices[0].message)onText(j.choices[0].message.content||'');
+    st.stop=j.stop_reason||(j.choices&&j.choices[0]&&j.choices[0].finish_reason==='length'?'max_tokens':null);return st;});
+  if(res.body&&typeof res.body.getReader==='function'&&typeof TextDecoder!=='undefined'){var rd=res.body.getReader(),dec=new TextDecoder();
+    return (function pump(){return rd.read().then(function(r){if(r.done){eat(dec.decode(),true);return st;}eat(dec.decode(r.value,{stream:true}),false);return pump();});})();}
+  return res.text().then(function(t){eat(t,true);return st;});}
+function aiHttpError(res){return res.text().then(function(t){var m='';try{var j=JSON.parse(t);m=(j.error&&(j.error.message||j.error))||j.message||'';}catch(e){m=String(t||'').slice(0,200);}
+  var s=res.status,hint=s===401||s===403?'The provider did not accept the API key.':s===404?'The endpoint or model name was not found.':s===429?'Rate or credit limit reached. Wait a moment or check your plan.':s>=500?'The provider is busy or unavailable. Try again shortly.':'The request was rejected.';
+  throw new Error(hint+(m?' ('+String(m).slice(0,240)+')':''));});}
+
+// Minimal Markdown for model output: the text is escaped first, so nothing it contains can become live HTML.
+function mdInline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');}
+function mdHtml(src){var out=[],list=null,para=[];
+  function flushP(){if(para.length){out.push('<p>'+mdInline(para.join(' '))+'</p>');para=[];}}
+  function flushL(){if(list){out.push('<'+list.t+'>'+list.items.map(function(x){return '<li>'+mdInline(x)+'</li>';}).join('')+'</'+list.t+'>');list=null;}}
+  String(src).replace(/\r/g,'').split('\n').forEach(function(line){var m;
+    if(!line.trim()){flushP();flushL();return;}
+    if((m=line.match(/^\s*#{1,6}\s+(.*)$/))){flushP();flushL();out.push('<h4>'+mdInline(m[1].replace(/\s*#+\s*$/,''))+'</h4>');return;}
+    if((m=line.match(/^\s*[-*•]\s+(.*)$/))||(m=line.match(/^\s*\d+[.)]\s+(.*)$/))){flushP();var t=/^\s*\d/.test(line)?'ol':'ul';if(list&&list.t!==t)flushL();if(!list)list={t:t,items:[]};list.items.push(m[1]);return;}
+    if(list&&/^\s{2,}\S/.test(line)){list.items[list.items.length-1]+=' '+line.trim();return;}
+    flushL();para.push(line.trim());});
+  flushP();flushL();return out.join('');}
+
+function aiBusy(on){$('#ai-busy').hidden=!on;$('#ai-go').hidden=on;$('#ai-stop').hidden=!on;['#ai-prov','#ai-url','#ai-model','#ai-key'].forEach(function(s){$(s).disabled=on;});}
+function aiFail(msg){var e=$('#ai-err');e.textContent=msg;e.hidden=!msg;}
+function aiPeek(){if(lastC&&$('#ai-peek').open)$('#ai-preview').textContent='INSTRUCTIONS (sent as the system prompt):\n'+AI_SYS+'\n\nDATA (sent as the message):\n'+aiPayload(lastC,$('#ai-q').value.trim());}
+function aiAfterRender(c){aiPeek();if(aiFor!=null&&!$('#ai-out').hidden)$('#ai-stale').hidden=figureBrief(c)===aiFor;}
+function aiRun(){if(!lastC||!P)return;aiReadUI();aiSave();aiFail('');var p=AI.prov;
+  if(p==='anthropic'&&!aiKeys[p]){$('#ai-cfg').open=true;aiFail('Paste your Anthropic API key first. You can create one at console.anthropic.com.');return;}
+  if(p!=='anthropic'&&!/^https?:\/\/\S+$/.test(AI[p].url)){aiFail('Enter an endpoint that starts with http:// or https://.');return;}
+  if(p!=='anthropic'&&!AI[p].model){aiFail(p==='local'?'Enter the name of a model you have installed (run “ollama list” to see them).':'Enter the model name your provider uses.');return;}
+  if(typeof window.fetch!=='function'){aiFail('This browser can’t send requests from the page. Try a current version of Chrome, Edge, Firefox or Safari.');return;}
+  var brief=figureBrief(lastC),req=aiRequest(aiPayload(lastC,$('#ai-q').value.trim())),host=aiHost(),local=aiIsLocal(),c=lastC;
+  aiCtl=typeof AbortController==='function'?new AbortController():null;if(aiCtl)req.init.signal=aiCtl.signal;
+  aiRaw='';aiFor=brief;$('#ai-text').innerHTML='';$('#ai-stale').hidden=true;$('#ai-out').hidden=true;
+  $('#ai-meta').textContent='Draft reading by '+req.model+(local?' (on this computer)':' via '+host)+' for '+tr(c.t0,c.t1)+', '+viewName(c)+'. Check every claim against the figure.';
+  aiBusy(true);var reached=false;
+  window.fetch(req.url,req.init).then(function(res){reached=true;if(!res.ok)return aiHttpError(res);
+      return aiStream(res,function(t){aiRaw+=t;$('#ai-out').hidden=false;$('#ai-text').innerHTML=mdHtml(aiRaw);});})
+    .then(function(st){aiBusy(false);aiCtl=null;
+      if(st&&st.stop==='refusal'){aiFail('The model declined this request. Try another model or rephrase your question.');if(!aiRaw.trim())$('#ai-out').hidden=true;return;}
+      if(!aiRaw.trim()){aiFail('The model returned no text. Try again or choose another model.');return;}
+      $('#ai-out').hidden=false;$('#ai-text').innerHTML=mdHtml(aiRaw);if(st&&st.stop==='max_tokens')aiFail('The reading was cut off at the model’s length limit.');})
+    .catch(function(e){aiBusy(false);aiCtl=null;if(!aiRaw.trim())$('#ai-out').hidden=true;
+      if(e&&e.name==='AbortError'){toast('Stopped.');return;}
+      aiFail(!reached&&e instanceof TypeError?(local?'Couldn’t reach '+host+'. Check that the model server is running and accepts requests from this page (for Ollama, set OLLAMA_ORIGINS; see the README).':'Couldn’t reach '+host+'. Check your connection and the endpoint, and that the provider accepts requests from a browser.'):(e&&e.message)||'Something went wrong.');});}
+
+/* ---------- side panel tabs and About ---------- */
+function showTab(k,focus){var found=false;
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs [data-tab]'),function(b){var on=b.dataset.tab===k;if(on)found=true;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;$('#'+b.getAttribute('aria-controls')).hidden=!on;if(on&&focus)b.focus();});
+  if(!found)return showTab('guide',focus);store('tona-tab',k);if(k==='ai')aiPeek();}
+function openAbout(){var d=$('#about');if(typeof d.showModal==='function'){if(!d.open)d.showModal();}else d.setAttribute('open','');}
+function closeAbout(){var d=$('#about');if(typeof d.close==='function'&&d.open)d.close();else d.removeAttribute('open');}
+
+/* ---------- wiring ---------- */
+function init(){
+  // v4 made weak-link hiding automatic; older saves are read once without their old defaults.
+  var saved=load('tona-settings-v4');if(!saved){saved=load('tona-settings-v3')||load('tona-settings-v2');if(saved&&typeof saved==='object'){delete saved.minShare;if(!load('tona-settings-v3')){delete saved.slice;delete saved.frame;}}}if(saved&&typeof saved==='object')Object.keys(DEF).forEach(function(k){if(k in saved&&typeof saved[k]===typeof DEF[k])S[k]=saved[k];});
+  applyTheme();writeSettingsUI();
+  // Links from the project site: show the manual, and let ?sample open the builder on the sample data.
+  var inSite=false,demo=false;try{inSite=!sandboxed&&/^(https?|file):$/.test(location.protocol)&&/\/app\/(index\.html)?$/.test(location.pathname);demo=/[?&]sample(=|&|$)/.test(location.search);}catch(e){}
+  if(inSite){$('#manual-link').hidden=false;$('#insights-link').hidden=false;}
+  // Returning visitors land on their last figure; first-time visitors see the upload step.
+  var text=load('tona-data');
+  if(demo){var st=sampleCSV();$('#data').value=st;analyse(st,SAMPLE_NAME,null);keepSaved=true;build(true);keepSaved=false;}
+  else if(typeof text==='string'&&text.trim()){var nm=load('tona-name');$('#data').value=text;var mp=load('tona-map');analyse(text,typeof nm==='string'&&nm?nm:'Saved log',mapFromNames(text,mp),mp&&typeof mp.unit==='string'?mp.unit:null);
+    if(!build(false))showStage('check');}
+  else showStage('start');
+
+  // Step 1: upload, paste, sample, templates
+  $('#file').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];readFile(f);e.target.value='';});
+  var drop=$('#drop');
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',function(e){if(!drop.contains(e.relatedTarget))drop.classList.remove('over');});
+  window.addEventListener('dragover',function(e){e.preventDefault();});
+  window.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');var dt=e.dataTransfer;if(!dt)return;
+    if(dt.files&&dt.files.length){readFile(dt.files[0]);return;}var t=dt.getData('text');if(t&&t.indexOf('\n')>=0)loadText(t,'Dropped text');});
+  document.addEventListener('paste',function(e){if(stage!=='start')return;var tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||tg.tagName==='INPUT'))return;
+    var t=e.clipboardData&&e.clipboardData.getData('text');if(!t||t.indexOf('\n')<0)return;e.preventDefault();loadText(t,'Pasted data');});
+  $('#paste-toggle').addEventListener('click',function(){var box=$('#paste'),open=box.hidden;box.hidden=!open;this.setAttribute('aria-expanded',String(open));if(open)$('#data').focus();});
+  function checkPaste(){var t=$('#data').value;if(!t.trim()){startMsg('Paste some rows first, starting with the header row.');return;}loadText(t,'Pasted data');}
+  $('#check-paste').addEventListener('click',checkPaste);
+  $('#data').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();checkPaste();}});
+  $('#sample').addEventListener('click',function(){var t=sampleCSV();startMsg('');$('#data').value=t;analyse(t,SAMPLE_NAME,null);build(true);});
+
+  // Step 2: column map and build
+  ROLES.forEach(function(k){$('#map-'+k).addEventListener('change',function(){if(pending&&pending.tb)analyse(pending.text,pending.name,mapFromUI(),k==='start'?null:pending.unit);});});
+  $('#map-unit').addEventListener('change',function(){if(pending&&pending.tb)analyse(pending.text,pending.name,pending.idx,this.value);});
+  $('#build').addEventListener('click',function(){build(true);});
+  $('#build-2').addEventListener('click',function(){build(true);});
+  $('#back').addEventListener('click',function(){showStage('start',true);});
+
+  // Navigation
+  document.querySelector('.steps').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b&&!b.disabled)showStage(b.dataset.go,true);});
+  $('#home').addEventListener('click',function(e){e.preventDefault();showStage('start',true);});
+  $('#to-check').addEventListener('click',function(){showStage('check',true);});
+  $('#to-start').addEventListener('click',function(){showStage('start',true);});
+
+  // Step 3: settings and figure
+  var derivers={'s-window':1,'s-merge':1,'s-align':1,'s-norm':1,'s-len':1,'s-slice':1,'s-frame':1};
+  Array.prototype.forEach.call(document.querySelectorAll('[id^="s-"]'),function(el){el.addEventListener('change',function(){readSettingsUI();store('tona-settings-v4',S);settingBadges();
+    if(el.id==='s-theme'){applyTheme();render();if(pending)drawCheck();return;}if(derivers[el.id])rederive();else render();});});
+  document.querySelector('.arrows').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b)return;S.edgeStyle=b.dataset.e;store('tona-settings-v4',S);render();});
+  $('#frames').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!D)return;if(b.id==='play'){togglePlay();return;}stopPlay();setFrame(+b.dataset.f);});
+  function onRange(which){if(!D)return;stopPlay();var a=+$('#r0').value,b=+$('#r1').value,step=+$('#r0').step||1;
+    if(which===0&&a>b-step){a=b-step;$('#r0').value=String(a);}if(which===1&&b<a+step){b=a+step;$('#r1').value=String(b);}
+    view={t0:Math.max(0,a),t1:Math.min(D.L,b),frame:(a===0&&b>=D.L)?-1:-2};render();}
+  $('#r0').addEventListener('input',function(){onRange(0);});$('#r1').addEventListener('input',function(){onRange(1);});
+  var net=$('#net');
+  // Clicking a disc highlights its links and opens its details; clicking it again, or the background, shows all.
+  function toggleFocus(b){selected=(b==null||selected===b)?null:b;if(selected!=null)showTab('det');render();}
+  net.addEventListener('click',function(e){var g=e.target.closest('[data-b]');toggleFocus(g?+g.dataset.b:null);});
+  net.addEventListener('keydown',function(e){if(e.key==='Escape'){toggleFocus(null);return;}if(e.key!=='Enter'&&e.key!==' ')return;var g=e.target.closest('[data-b]');if(!g)return;e.preventDefault();var b=+g.dataset.b;toggleFocus(b);
+    setTimeout(function(){var n=document.querySelector('#net [data-b="'+b+'"]');if(n)n.focus();},40);});
+  try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(S.theme==='auto'){render();if(pending)drawCheck();}});}catch(e){}
+
+  // Export and privacy
+  $('#dl-svg').addEventListener('click',function(){saveFile(fname('svg'),exportSVG(true).str,this);});
+  $('#dl-png').addEventListener('click',function(){savePNG(this);});
+  $('#dl-csv').addEventListener('click',function(){saveFile('sample-srl-log.csv',sampleCSV(),this);});
+  $('#dl-template').addEventListener('click',function(){saveFile('episode-log-template.csv',TEMPLATE,this);});
+  $('#clear').addEventListener('click',function(){try{['tona-data','tona-name','tona-map','tona-settings-v2','tona-settings-v3','tona-settings-v4','tona-codes','tona-ai','tona-ai-key','tona-tab'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    stopPlay();if(aiCtl)aiCtl.abort();grp=-1;CMP=null;S=Object.assign({},DEF);applyTheme();writeSettingsUI();P=null;D=null;pending=null;selected=null;lastC=null;$('#data').value='';
+    aiLoad();aiWriteUI();aiFor=null;$('#ai-out').hidden=true;$('#ai-q').value='';aiFail('');closeAbout();
+    showStage('start',true);toast('Saved data cleared from this browser.');});
+  // Export menu: closes after a choice, on Escape, or on a click elsewhere.
+  var menu=$('#export-menu');function closeMenu(){if(menu.open)menu.open=false;}
+  menu.addEventListener('click',function(e){if(e.target.closest('.menu-pop button'))setTimeout(closeMenu,0);});
+  document.addEventListener('click',function(e){if(menu.open&&!menu.contains(e.target))closeMenu();});
+  $('#dl-num').addEventListener('click',function(){if(lastC)saveFile(fname('csv').replace(/\.csv$/,'-numbers.csv'),numbersNow(),this);});
+  $('#rename').addEventListener('click',startRename);
+  // View menu (arrow style, key points, custom window) stays open while toggling; closes on a click elsewhere or Escape.
+  var vmenu=$('#view-menu');document.addEventListener('click',function(e){if(vmenu.open&&!vmenu.contains(e.target))vmenu.open=false;});
+  function toggleWin(){winOpen=!$('#win').hidden?false:true;if(!winOpen&&view.frame===-2){setFrame(-1);return;}syncWindowUI();}
+  $('#win-toggle').addEventListener('click',toggleWin);
+  $('#lg-more').addEventListener('click',function(){var on=$('#lg').classList.toggle('full');this.setAttribute('aria-expanded',String(on));this.textContent=on?'Show short version':'Show full explanations';});
+  $('#codes-edit').addEventListener('click',function(){codesOpen=$('#codes-box').hidden;if(pending&&pending.codes)renderCodes();});
+  ['#ai-prov','#ai-model','#ai-key'].forEach(function(sel){$(sel).addEventListener('input',aiCfgSum);});
+  // Learners: all, one group, or groups side by side
+  $('#grp').addEventListener('change',function(){grp=this.value==='cmp'?'cmp':+this.value;selected=null;render();});
+  $('#cmp-diff').addEventListener('change',function(e){if(e.target.id==='cmp-a')cmpA=+e.target.value;else if(e.target.id==='cmp-b')cmpB=+e.target.value;else return;render();});
+  // Code manager on the Check step
+  var codesEl=$('#codes');
+  codesEl.addEventListener('change',function(e){var li=e.target.closest('li');if(!li||!pending||!pending.codes)return;var c=pending.codes[+li.dataset.i];if(!c)return;
+    if(e.target.type==='checkbox')c.keep=e.target.checked;else if(e.target.type==='text')c.label=codeLabel(pending.res,{o:c.o,label:e.target.value});else return;
+    saveCodes();drawCheck();});
+  codesEl.addEventListener('click',function(e){var b=e.target.closest('[data-mv]');if(!b||!pending||!pending.codes)return;var i=+b.closest('li').dataset.i,j=i+(+b.dataset.mv),cs=pending.codes;if(j<0||j>=cs.length)return;
+    var t=cs[i];cs[i]=cs[j];cs[j]=t;saveCodes();drawCheck();var nb=$('#codes li[data-i="'+j+'"] [data-mv="'+b.dataset.mv+'"]');if(nb&&!nb.disabled)nb.focus();});
+  codesEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.type==='text'){e.preventDefault();e.target.blur();}});
+  $('#codes-reset').addEventListener('click',function(){if(!pending||!pending.res||pending.res.error)return;pending.codes=pending.res.behaviours.map(function(n,i){return {o:i,label:n,keep:true};});saveCodes();drawCheck();});
+  $('#kp').addEventListener('click',function(){S.notes=!S.notes;store('tona-settings-v4',S);render();});
+  // Hover card on the figure
+  net.addEventListener('pointermove',onHover);net.addEventListener('pointerdown',onHover);
+  net.addEventListener('pointerleave',function(){onHover({target:null});});
+  // Keyboard: arrows step through frames, Space plays, K toggles key points, Esc clears the highlight or closes the menu.
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(menu.open||vmenu.open)){closeMenu();vmenu.open=false;return;}
+    if(stage!=='explore'||!D||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;var tg=e.target;
+    if(tg&&(/^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY)$/.test(tg.tagName)&&e.key===' '||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable||tg.closest&&tg.closest('.tabs,.menu-pop,dialog')))return;
+    var n=Math.ceil(D.L/D.fr-1e-9);
+    if(e.key==='ArrowRight'){e.preventDefault();stopPlay();setFrame(view.frame>=0?Math.min(n-1,view.frame+1):0);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();stopPlay();setFrame(view.frame>0?view.frame-1:-1);}
+    else if(e.key==='Home'){e.preventDefault();stopPlay();setFrame(-1);}
+    else if(e.key===' '){e.preventDefault();togglePlay();}
+    else if(e.key==='k'||e.key==='K'){S.notes=!S.notes;store('tona-settings-v4',S);render();}
+    else if(e.key==='w'||e.key==='W'){toggleWin();}
+    else if(e.key==='Escape'&&selected!=null){selected=null;render();}});
+  ['#dl-tool','#dl-tool-2','#dl-tool-3'].forEach(function(s){$(s).addEventListener('click',function(){if(SELF)saveFile('integrated-temporal-network-builder.html',SELF,this);});});
+  $('#copy-cap').addEventListener('click',function(){if(lastC)copyText(grp==='cmp'&&CMP?captionCompare():caption(lastC),'Caption copied. Paste it under the figure.');});
+
+  // Side panel tabs (arrow keys move between them) and the About dialog
+  var tabs=document.querySelector('.tabs');
+  tabs.addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);});
+  tabs.addEventListener('keydown',function(e){var ks=['ArrowLeft','ArrowRight','Home','End'];if(ks.indexOf(e.key)<0)return;e.preventDefault();
+    var all=Array.prototype.slice.call(tabs.querySelectorAll('[data-tab]')),i=all.indexOf(document.activeElement),n=all.length;
+    i=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n;showTab(all[i].dataset.tab,true);});
+  var tb=load('tona-tab');showTab(typeof tb==='string'?tb:'guide');
+  $('#about-btn').addEventListener('click',openAbout);$('#about-x').addEventListener('click',closeAbout);
+  $('#about').addEventListener('click',function(e){if(e.target===this)closeAbout();});
+  $('#save-x').addEventListener('click',closeSave);$('#save-dlg').addEventListener('click',function(e){if(e.target===this)closeSave();});
+
+  // AI reading
+  aiLoad();aiWriteUI();
+  $('#ai-prov').addEventListener('change',function(){aiReadUI();AI.prov=this.value;aiWriteUI();aiSave();});
+  ['#ai-url','#ai-model'].forEach(function(s){$(s).addEventListener('change',function(){aiReadUI();aiSave();aiSendTo();});});
+  $('#ai-url').addEventListener('input',function(){AI[AI.prov].url=this.value.trim();aiSendTo();});
+  $('#ai-key').addEventListener('change',function(){aiReadUI();aiSave();});
+  $('#ai-remember').addEventListener('change',function(){aiReadUI();aiSave();toast(AI.remember?'The key will be remembered in this browser.':'The key is no longer stored.');});
+  $('#ai-q').addEventListener('input',aiPeek);
+  $('#ai-ctx').addEventListener('input',aiPeek);
+  $('#ai-ctx').addEventListener('change',function(){aiReadUI();aiSave();});
+  $('#ai-q').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();aiRun();}});
+  $('#ai-peek').addEventListener('toggle',aiPeek);
+  $('#ai-go').addEventListener('click',aiRun);
+  $('#ai-stop').addEventListener('click',function(){if(aiCtl)aiCtl.abort();});
+  $('#ai-copy').addEventListener('click',function(){if(aiRaw)copyText(aiRaw+'\n\n('+$('#ai-meta').textContent+')','Reading copied.');});
+  var note=$('#exp-note');
+  function saveReady(){$('#exp-btns').hidden=false;note.hidden=true;Array.prototype.forEach.call(document.querySelectorAll('[data-save]'),function(n){n.hidden=false;});}
+  var noSave='Saving files isn\'t available in this view. Open the page in Claude to save a PNG or SVG.';
+  if(standalone)saveReady();
+  else if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(function(d){downloads=d;if(d)saveReady();else note.textContent=noSave;},function(){note.textContent=noSave;});}
+  else note.textContent=noSave;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>

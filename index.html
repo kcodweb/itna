@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrated Temporal Network builder</title>
+<meta name="description" content="Turn a coded learning log into one figure that shows how long learners spent in each behaviour, when it happened, what came next and when each link happened. Free, open source, and it runs in your browser.">
+<meta property="og:title" content="Integrated Temporal Network builder">
+<meta property="og:description" content="How long, when, and what came next, in one figure. A network for learning and activity logs that runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Integrated Temporal Network builder, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M16 3.5 A12.5 12.5 0 0 1 28.5 16" fill="none" stroke="#4B3FB5" stroke-width="3"/><circle cx="16" cy="16" r="7" fill="#438CEB"/></svg>
+      <span>Integrated Temporal Network builder<small>Time and order in one figure</small></span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Site">
+      <a href="#figure">The figure</a>
+      <a href="#how">How it works</a>
+      <a href="#examples">Examples</a>
+      <a href="manual/index.html">Manual</a>
+      <a href="manual/insights.html">Insights guide</a>
+      <a class="btn primary small" href="app/index.html">Open the builder</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">For coded learning and activity logs</p>
+        <h1>How long, when, and what came next. <span class="grad">In one figure.</span></h1>
+        <p class="lede">Upload a coded episode log and get one network that shows how much time learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened. It works with self-regulated learning codes, collaboration moves, clickstream events and other coded episodes.</p>
+        <div class="cta">
+          <a class="btn primary" href="app/index.html">Open the builder
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a>
+          <a class="btn" href="app/index.html?sample">Try it with sample data</a>
+          <a class="btn" href="manual/index.html">Read the manual</a>
+        </div>
+        <p class="note"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Your file is read in your browser and never uploaded.</p>
+      </div>
+      <div class="hero-fig">
+        <figure class="figcard">
+          <img src="assets/img/sample-timeline.svg" width="800" height="796" alt="An integrated temporal network for 30 synthetic learners in a 60-minute programming lab. Debugging is the largest disc, with 24.6 minutes per learner. The strongest link is Monitoring to Debugging, around minute 32.">
+          <figcaption>The built-in sample: 30 synthetic learners in a 60-minute programming lab.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="figure">
+    <div class="wrap">
+      <p class="kicker">The figure</p>
+      <h2 class="big">One figure answers four questions</h2>
+      <p class="sub">Most tools show either how long things took or what came next. This figure puts duration, timing and order together, so you can see them at a glance.</p>
+      <div class="grid g4">
+        <div class="card">
+          <svg class="ico" viewBox="0 0 44 32" aria-hidden="true"><circle cx="12" cy="18" r="6" fill="#438CEB"/><circle cx="31" cy="16" r="11" fill="#438CEB"/></svg>
+          <p class="q">How long?</p><h3>Disc size</h3>
+          <p>The area of each disc is the share of time learners spent in that behaviour.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 44 34" aria-hidden="true"><circle cx="22" cy="17" r="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M22.7 4A13 13 0 0 1 27.9 5.4L25.4 10.3A7.5 7.5 0 0 0 22.4 9.5ZM29.4 5.7A13.5 13.5 0 0 1 33.3 9.6L28.3 12.9A7.5 7.5 0 0 0 26.1 10.7ZM32.7 11.6A12 12 0 0 1 34 16.4L29.5 16.6A7.5 7.5 0 0 0 28.7 13.6ZM32.7 17.6A10.75 10.75 0 0 1 31.6 21.9L28.7 20.4A7.5 7.5 0 0 0 29.5 17.4ZM30.4 22.4A10 10 0 0 1 27.4 25.4L26.1 23.3A7.5 7.5 0 0 0 28.3 21.1ZM26.3 25.5A9.5 9.5 0 0 1 22.5 26.5L22.4 24.5A7.5 7.5 0 0 0 25.4 23.7ZM21.5 26.2A9.25 9.25 0 0 1 17.8 25.2L18.6 23.7A7.5 7.5 0 0 0 21.6 24.5ZM16.7 25.2A9.75 9.75 0 0 1 13.8 22.3L15.7 21.1A7.5 7.5 0 0 0 17.9 23.3ZM12.9 21.7A10.25 10.25 0 0 1 11.8 17.5L14.5 17.4A7.5 7.5 0 0 0 15.3 20.4ZM11 16.4A11 11 0 0 1 12.2 12L15.3 13.6A7.5 7.5 0 0 0 14.5 16.6ZM12.4 10.7A11.5 11.5 0 0 1 15.7 7.4L17.9 10.7A7.5 7.5 0 0 0 15.7 12.9ZM16.4 6.1A12.25 12.25 0 0 1 21.4 4.8L21.6 9.5A7.5 7.5 0 0 0 18.6 10.3Z" fill="#32670C"/><circle cx="22" cy="17" r="4" fill="#32670C"/><line x1="22" y1="3" x2="22" y2="0" stroke="currentColor" stroke-width="1.4"/></svg>
+          <p class="q">When?</p><h3>Clock ring</h3>
+          <p>A ring of bars around each disc shows when it happened. Read it like a clock, starting at the top.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 44 32" aria-hidden="true"><path d="M5 24 Q22 4 35 17" fill="none" stroke="currentColor" stroke-opacity=".7" stroke-width="3"/><polygon points="40,21 30,18 35,11" fill="currentColor" fill-opacity=".7"/></svg>
+          <p class="q">What came next?</p><h3>Arrows</h3>
+          <p>An arrow from A to B means B followed A. Thicker arrows mean it happened more often.</p>
+        </div>
+        <div class="card">
+          <svg class="ico" viewBox="0 0 44 32" aria-hidden="true"><line x1="3" y1="16" x2="37" y2="16" stroke="currentColor" stroke-opacity=".4"/><line x1="7" y1="16" x2="14" y2="16" stroke="#5A3FC0" stroke-width="3"/><line x1="17" y1="16" x2="25" y2="16" stroke="#B0489A" stroke-width="9"/><line x1="28" y1="16" x2="33" y2="16" stroke="#CC7612" stroke-width="4"/><polygon points="42,16 36,12 36,20" fill="currentColor" fill-opacity=".6"/></svg>
+          <p class="q">When did it follow?</p><h3>Timeline arrows</h3>
+          <p>Each arrow swells where the link happened, coloured from violet (early) to amber (late).</p>
+        </div>
+      </div>
+      <div class="split" style="margin-top:48px">
+        <figure class="figcard">
+          <img src="assets/img/sample-keypoints.svg" width="800" height="814" alt="The sample figure with Key points turned on. Numbered badges mark the behaviour with the most time, the strongest link and the busiest moment.">
+          <figcaption>Turn on <b>Key points</b> and the builder numbers the main findings for you.</figcaption>
+        </figure>
+        <div>
+          <h3 style="font-size:24px;margin:0 0 6px;letter-spacing:-.01em">The numbers are printed, not guessed</h3>
+          <p style="color:var(--muted);margin:0">Every disc carries its minutes, its share of the time and its busiest slice. The footer says which behaviour took most time, which link was strongest, and how much of the session was coded. A reader, or an AI model, can quote them instead of estimating sizes and colours.</p>
+          <ul class="ticks">
+            <li><span class="num">1</span><span><b>Most time</b>Debugging: 24.6 minutes per learner, 41% of the session.</span></li>
+            <li><span class="num">2</span><span><b>Strongest link</b>Monitoring → Debugging, 2.9 times per learner, around minute 32.</span></li>
+            <li><span class="num">3</span><span><b>Busiest moment</b>Debugging fills 73% of minutes 25–30.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2 class="big">From a log file to a figure in three steps</h2>
+      <p class="sub">No account, no installation and no coding. A spreadsheet export with one row per coded episode is enough.</p>
+      <div class="grid g3">
+        <div class="card">
+          <span class="step-n">1</span><h3>Upload</h3>
+          <p>Drop a CSV or TSV file, or paste rows from a spreadsheet. You need a learner ID, a behaviour code and a start time. An end time and a group column are optional.</p>
+        </div>
+        <div class="card">
+          <span class="step-n">2</span><h3>Check</h3>
+          <p>See how each column was read and fix anything that is wrong. Rename codes, merge two codes into one, or leave a code out.</p>
+        </div>
+        <div class="card">
+          <span class="step-n">3</span><h3>Explore</h3>
+          <p>Step through the session, click a behaviour to see its links, compare groups side by side, and save the figure for a paper or a slide.</p>
+        </div>
+      </div>
+      <div class="cta"><a class="btn primary" href="app/index.html?sample">Try it now with the sample</a><a class="btn" href="manual/index.html#prepare">How to prepare your file</a></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="examples">
+    <div class="wrap">
+      <p class="kicker">Examples</p>
+      <h2 class="big">Watch a session unfold</h2>
+      <p class="sub">Step through time frames to see how behaviours and links change. These figures come from the built-in sample, a synthetic log made to show what the tool can reveal, not research findings.</p>
+      <div class="gal-nav"><button data-gal="-1" aria-label="Previous examples">&larr;</button><button data-gal="1" aria-label="Next examples">&rarr;</button></div>
+      <div class="gallery" tabindex="0" aria-label="Example figures">
+        <figure class="figcard"><img src="assets/img/sample-frame-1.svg" width="800" height="792" loading="lazy" alt="The first 10 minutes of the sample: Planning takes half the time.">
+          <figcaption><span class="tag">0–10′</span> The session starts with planning: Planning takes 5.0 of the first 10 minutes per learner.</figcaption></figure>
+        <figure class="figcard"><img src="assets/img/sample-frame-3.svg" width="800" height="811" loading="lazy" alt="Minutes 20 to 30 of the sample: Debugging fills most of the time.">
+          <figcaption><span class="tag">20–30′</span> Mid-session, debugging dominates (64% of the time), and Monitoring → Debugging is the strongest link.</figcaption></figure>
+        <figure class="figcard"><img src="assets/img/sample-frame-6.svg" width="800" height="792" loading="lazy" alt="The last 10 minutes of the sample: Evaluation takes the most time.">
+          <figcaption><span class="tag">50–60′</span> At the end, learners evaluate their work, often followed by monitoring.</figcaption></figure>
+        <figure class="figcard"><img src="assets/img/sample-colour.svg" width="800" height="796" loading="lazy" alt="The whole sample session with plain arrows coloured by their average time.">
+          <figcaption><span class="tag">Colour view</span> A calmer view: each arrow has one colour for the average time its link happened.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="insights">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">From figure to insight</p>
+        <h2 class="big">Know what to look for</h2>
+        <p class="sub" style="margin-bottom:20px">The insights guide gives you a short reading routine, the patterns worth noticing, and the questions to check before you draw a conclusion.</p>
+        <ol class="ticks">
+          <li><span class="num">1</span><span><b>Start with a question</b>For example: when do students get stuck, and what do they do next?</span></li>
+          <li><span class="num">2</span><span><b>Read time, then order</b>Big discs and their rings first, then the thickest arrows and when they swell.</span></li>
+          <li><span class="num">3</span><span><b>Check before you claim</b>How many learners made a link, and does it hold up in the stability check?</span></li>
+        </ol>
+        <div class="cta"><a class="btn primary" href="manual/insights.html">Read the insights guide</a></div>
+      </div>
+      <div class="card">
+        <span class="tag">Optional</span>
+        <h3>AI reading</h3>
+        <p>Ask a language model for a first reading of the figure: patterns worth a closer look, other explanations, and checks to run. It receives only the numbers behind the figure, never your rows or learner IDs, and only when you press the button. Treat it as a draft to check against the figure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="privacy">
+    <div class="wrap">
+      <p class="kicker">Private and portable</p>
+      <h2 class="big">Your data stays on your computer</h2>
+      <p class="sub">The builder is one HTML file. All the work happens in your browser tab.</p>
+      <div class="grid g3">
+        <div class="card"><h3>Nothing is uploaded</h3><p>Your file is read in the browser. There is no server, no account and no analytics.</p></div>
+        <div class="card"><h3>Works offline</h3><p>Download the builder as one file and open it from your own computer, even without an internet connection.</p></div>
+        <div class="card"><h3>Nothing to install</h3><p>It runs in Chrome, Edge, Firefox and Safari. You need no extra software and no administrator rights.</p></div>
+      </div>
+      <div class="cta"><a class="btn" href="app/index.html" download="integrated-temporal-network-builder.html">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3.2-3.2L8 10l3.2-3.2M2.5 11.5v1.8h11v-1.8"/></svg>Download for offline use</a></div>
+    </div>
+  </section>
+
+  <section class="band" id="scope">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">What it is, and what it is not</p>
+        <h2 class="big">Descriptive, not statistical</h2>
+        <p>The links follow the ground-to-response logic of ordered network analysis (ONA) over a moving window: an episode is linked from the few episodes just before it. The figure then adds time spent, timing and link timelines.</p>
+        <p>It is a descriptive figure, not a full ONA. It does not normalise, reduce dimensions or test differences between groups. Differences between time frames or groups are a starting point for questions, not statistical results. For statistical comparisons, use ONA or transition network analysis.</p>
+      </div>
+      <div class="card">
+        <h3>Cite</h3>
+        <p>Citation details are withheld while the paper describing the tool is under blind review.</p>
+        <h3 style="margin-top:22px">Licence</h3>
+        <p>The code is free and open source under the MIT licence.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Integrated Temporal Network builder · Time and order in one figure</span>
+    <nav aria-label="Footer"><a href="app/index.html">Builder</a><a href="manual/index.html">Manual</a><a href="manual/insights.html">Insights guide</a><a href="app/index.html" download="integrated-temporal-network-builder.html">Download</a></nav>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

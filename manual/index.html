@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Integrated Temporal Network builder</title>
+<meta name="description" content="How to prepare a log, build an integrated temporal network, read the figure, change the settings and export your results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="Integrated Temporal Network builder, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M16 3.5 A12.5 12.5 0 0 1 28.5 16" fill="none" stroke="#4B3FB5" stroke-width="3"/><circle cx="16" cy="16" r="7" fill="#438CEB"/></svg>
+      <span>Integrated Temporal Network builder<small>Time and order in one figure</small></span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="page">Manual</a>
+      <a href="insights.html">Insights guide</a>
+      <a class="btn primary small" href="../app/index.html">Open the builder</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <aside class="side" aria-label="In this manual">
+    <nav>
+      <h4>Manual</h4>
+      <ol>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#prepare">Prepare your data</a></li>
+        <li><a href="#upload">Step 1: Upload</a></li>
+        <li><a href="#check">Step 2: Check</a></li>
+        <li><a href="#read">Read the figure</a></li>
+        <li><a href="#explore">Step 3: Explore</a></li>
+        <li><a href="#groups">Compare groups</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#export">Save and report</a></li>
+        <li><a href="#ai">AI reading</a></li>
+        <li><a href="#privacy">Privacy and saved data</a></li>
+        <li><a href="#offline">Use it offline</a></li>
+        <li><a href="#trouble">Troubleshooting</a></li>
+      </ol>
+      <h4>Next</h4>
+      <ul><li><a href="insights.html">Insights guide &rarr;</a></li></ul>
+    </nav>
+    <details>
+      <summary>In this manual</summary>
+      <ol style="list-style:none;padding:8px 0 0;margin:0">
+        <li><a href="#quick-start">Quick start</a></li><li><a href="#prepare">Prepare your data</a></li><li><a href="#upload">Step 1: Upload</a></li><li><a href="#check">Step 2: Check</a></li><li><a href="#read">Read the figure</a></li><li><a href="#explore">Step 3: Explore</a></li><li><a href="#groups">Compare groups</a></li><li><a href="#settings">Settings</a></li><li><a href="#export">Save and report</a></li><li><a href="#ai">AI reading</a></li><li><a href="#privacy">Privacy and saved data</a></li><li><a href="#offline">Use it offline</a></li><li><a href="#trouble">Troubleshooting</a></li><li><a href="insights.html">Insights guide &rarr;</a></li>
+      </ol>
+    </details>
+  </aside>
+
+  <main class="content" id="main">
+    <p class="crumbs"><a href="../index.html">Home</a> / Manual</p>
+    <h1>Manual</h1>
+    <p class="lede">Everything you need to go from a log file to a figure you can read, explain and share. Each section is short, and you only need the first five to get started.</p>
+
+    <h2 id="quick-start">Quick start</h2>
+    <p>Try the tool in two minutes with the built-in sample before you use your own data.</p>
+    <ol class="steps">
+      <li>Open the builder and click <span class="ui">Try the sample of 30 synthetic learners</span>, or go straight to <a href="../app/index.html?sample">the builder with the sample loaded</a>.</li>
+      <li>Look at the biggest disc. That is where learners spent most of their time.</li>
+      <li>Click the frame buttons above the figure (<span class="ui">0–10′</span>, <span class="ui">10–20′</span> and so on) to see how the session changes.</li>
+      <li>Click a disc to see only its links. Press <kbd>Esc</kbd> to clear it.</li>
+      <li>When you are ready, click <span class="ui">New file</span> and load your own log.</li>
+    </ol>
+
+    <h2 id="prepare">Prepare your data</h2>
+    <p>You need a table with <b>one row per coded episode</b>: who did it, what they did, and when. Save it from Excel, Google Sheets or your analysis software as a CSV file (comma-separated), a TSV file (tab-separated) or a semicolon-separated file, with the column names in the first row.</p>
+    <table>
+      <thead><tr><th>Column</th><th>What it holds</th><th>Needed?</th></tr></thead>
+      <tbody>
+        <tr><td><code>learner</code></td><td>A pseudonymous ID for the learner, team or session, such as <code>S01</code>.</td><td>Yes</td></tr>
+        <tr><td><code>behaviour</code></td><td>The code for the episode, such as <code>Planning</code> or <code>Forum post</code>.</td><td>Yes</td></tr>
+        <tr><td><code>start</code></td><td>When the episode began.</td><td>Yes</td></tr>
+        <tr><td><code>end</code></td><td>When it ended. Without it, an episode lasts until the same learner's next episode starts.</td><td>No</td></tr>
+        <tr><td><code>group</code></td><td>A condition, class or cohort. One group per learner.</td><td>No</td></tr>
+      </tbody>
+    </table>
+    <p>Your columns do not have to use these exact names. Common names such as <code>student_id</code>, <code>user</code>, <code>activity</code>, <code>code</code>, <code>timestamp</code> or <code>start_time</code> are recognised, and you can pick the columns yourself in the Check step.</p>
+    <pre style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:14px"><code style="background:none;padding:0">learner,behaviour,start,end
+S01,Planning,09:00:00,09:02:40
+S01,Monitoring,09:02:40,09:03:30
+S01,Debugging,09:03:45,09:07:10</code></pre>
+    <h3>Time formats</h3>
+    <ul>
+      <li><b>Plain numbers</b>, such as <code>12.5</code>, are read as minutes. If your column name ends in <code>_s</code>, <code>_ms</code> or <code>_h</code>, the tool reads seconds, milliseconds or hours instead, and you can change the unit in the Check step.</li>
+      <li><b>Minutes and seconds</b>: <code>12:30</code>.</li>
+      <li><b>Clock time</b>: <code>09:12:30</code>.</li>
+      <li><b>Date and time</b>: <code>2026-03-01T09:12:30</code>. Sessions can last seconds, hours or days.</li>
+    </ul>
+    <div class="callout caution"><b>Watch out for two-part times</b><p>A time such as <code>09:12</code> is read as 9 minutes and 12 seconds. If you mean 9:12 in the morning, write <code>09:12:00</code>.</p></div>
+    <div class="callout"><b>Tips for clean data</b><p>Use pseudonymous IDs, not names. Keep the same spelling for each code; the tool groups codes regardless of capital letters. Logs with up to about ten behaviours give the clearest figure.</p></div>
+
+    <h2 id="upload">Step 1: Upload</h2>
+    <ol class="steps">
+      <li>Open <a href="../app/index.html">the builder</a>.</li>
+      <li>Drag your file onto the page, or click <span class="ui">Choose file</span>. You can also click <span class="ui">Paste rows</span> and paste rows copied from a spreadsheet, header row first.</li>
+      <li>The file is read in your browser and is never uploaded. The tool takes you to the Check step.</li>
+    </ol>
+    <p>No data yet? Use <span class="ui">Download template</span> for an empty file with the right columns, or <span class="ui">Download sample log</span> to see a complete example.</p>
+
+    <h2 id="check">Step 2: Check</h2>
+    <p>This step shows how your file was read, so you can fix problems before you build the figure.</p>
+    <ul>
+      <li><b>Columns.</b> Each role (learner, behaviour, start, end, group) shows the column it was matched to. Change any that are wrong.</li>
+      <li><b>Time unit.</b> If your times are plain numbers, choose whether they are minutes, seconds, milliseconds or hours.</li>
+      <li><b>First rows and summary.</b> Check that the times and codes look right, and how many learners, behaviours and episodes were found.</li>
+      <li><b>Before you build.</b> Warnings appear here, for example rows that could not be read or episodes that end before they start.</li>
+    </ul>
+    <h3>Behaviours: rename, merge or leave out</h3>
+    <p>Open <span class="ui">Rename, merge or reorder</span> under <span class="ui">Behaviours</span> to tidy your codes:</p>
+    <ul>
+      <li><b>Rename</b> a code by typing a new name.</li>
+      <li><b>Merge</b> two codes by giving them the same name.</li>
+      <li><b>Leave out</b> a code by unticking it. Its time then counts as uncoded.</li>
+      <li><b>Reorder</b> the codes with the arrows. This sets their order around the circle.</li>
+    </ul>
+    <p>When everything looks right, click <span class="ui">Build network</span>.</p>
+
+    <h2 id="read">Read the figure</h2>
+    <p>Each behaviour is a disc on a fixed circle. The positions never move, so any change you see between time frames or groups comes from the data, not from the layout.</p>
+    <figure class="figcard">
+      <img src="../assets/img/anatomy.svg" width="760" height="330" alt="Diagram of the parts of the figure, with numbered markers 1 to 7.">
+      <figcaption>The parts of the figure. The numbers match the list below.</figcaption>
+    </figure>
+    <ol>
+      <li><b>Disc size: how long.</b> The area of a disc is the share of the time window spent in that behaviour.</li>
+      <li><b>Clock ring: when.</b> One bar per time slice, read like a clock. A longer bar means more time in that slice.</li>
+      <li><b>The tick at the top</b> marks the start of the session (0′). Time runs clockwise.</li>
+      <li><b>Label.</b> The name, minutes per learner, percentage of the window, and the busiest slice (<i>peak</i>).</li>
+      <li><b>Arrow: what came next.</b> An arrow from A to B means B followed A. Thicker means more often.</li>
+      <li><b>Swelling: when the link happened.</b> Each arrow is also a timeline. It swells in the slices where the link happened.</li>
+      <li><b>Colour bar.</b> Violet means early in the session and amber means late.</li>
+    </ol>
+    <p>A <b>loop</b> on a disc means the behaviour followed itself. Under the figure, the <b>footer</b> names the behaviour with most time, the strongest link and how much of the session was coded, and says how many weak links are hidden. The <b>size key</b> shows the disc sizes for 10% and 25% of the time.</p>
+    <div class="callout"><b>Values are averages</b><p>By default, minutes and links are per learner, averaged over everyone in the log. A big disc can hide learners who never did that behaviour. Point at a disc or an arrow to see how many learners contributed.</p></div>
+    <p>Want to know what to look for? The <a href="insights.html">insights guide</a> walks through the patterns that matter.</p>
+
+    <h2 id="explore">Step 3: Explore</h2>
+    <h3>Move through time</h3>
+    <ul>
+      <li><b>Frame buttons.</b> <span class="ui">Whole session</span> shows everything. The other buttons show one part of the session, for example <span class="ui">20–30′</span>. The small number on each button is how many episodes start in that frame, so you can spot frames with little data.</li>
+      <li><b>Play</b> steps through the frames one after another.</li>
+      <li><b>Custom window.</b> Open <span class="ui">View</span> and choose <span class="ui">Custom window</span> to drag any stretch of the session. The strip above the slider shows when episodes start.</li>
+    </ul>
+    <h3>Focus on one behaviour</h3>
+    <ul>
+      <li><b>Click a disc</b> to highlight its links and fade the rest. The <span class="ui">Behaviour</span> tab then shows its minutes, busiest slice and the behaviours that most often come before and after it.</li>
+      <li><b>Point at a disc or an arrow</b> for a card with its numbers, the number of learners, and a small timeline.</li>
+    </ul>
+    <h3>Change the view</h3>
+    <ul>
+      <li><span class="ui">View → Timeline</span> draws arrows that swell over time. <span class="ui">Colour only</span> draws plain arrows with one colour for the average time.</li>
+      <li><span class="ui">View → Key points</span> numbers the main findings on the figure: most time, strongest link and busiest moment.</li>
+    </ul>
+    <h3>The side panel</h3>
+    <p><span class="ui">Guide</span> explains every part of the figure for your current settings. <span class="ui">Settings</span> holds the options below. <span class="ui">Behaviour</span> shows details for the selected disc. <span class="ui">AI reading</span> is optional.</p>
+    <h3>Keyboard shortcuts</h3>
+    <table>
+      <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous or next frame</td></tr>
+        <tr><td><kbd>Home</kbd></td><td>Whole session</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Play or pause</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Key points on or off</td></tr>
+        <tr><td><kbd>W</kbd></td><td>Custom window</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Clear the selected disc</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="groups">Compare groups</h2>
+    <p>Add a <code>group</code> column to your file, for example the condition, class or cohort. Each learner belongs to the group in their first row.</p>
+    <ol class="steps">
+      <li>In the Check step, make sure <span class="ui">Group (optional)</span> points to your group column.</li>
+      <li>After building, use <span class="ui">Learners</span> above the figure to show one group at a time.</li>
+      <li>Choose <span class="ui">Groups side by side</span> to draw all groups on shared scales, with a table of the largest differences between two groups you pick.</li>
+    </ol>
+    <div class="callout caution"><b>Differences are exploratory</b><p>The tool does not test whether groups differ. Use the differences to decide what to look at next, and use a statistical method such as ONA or transition network analysis before you claim a difference.</p></div>
+
+    <h2 id="settings">Settings</h2>
+    <p>The defaults suit most logs. The <span class="ui">Settings</span> tab shows the three you are most likely to change; the rest are in the groups below them, which show how many settings you have changed.</p>
+    <table>
+      <thead><tr><th>Setting</th><th>What it does</th><th>When to change it</th></tr></thead>
+      <tbody>
+        <tr><td>Link window</td><td><span class="ui">Next action</span> links each episode to the one before it. <span class="ui">Within 3</span> also links episodes two steps apart, and so on.</td><td>Use a wider window if behaviours affect each other over a few steps.</td></tr>
+        <tr><td>Arrow thickness</td><td><span class="ui">Transitions</span>: how often B followed A. <span class="ui">Minutes in B</span>: how much time followed. <span class="ui">Times more than chance</span>: how much more often than expected from how common each code is.</td><td>Use <i>times more than chance</i> when one very common behaviour attracts every arrow.</td></tr>
+        <tr><td>Hide weak links</td><td><span class="ui">Auto</span> keeps the strongest links (twice as many as behaviours). <span class="ui">Show all</span> draws every link.</td><td>Show all when you need every link, for example for a table.</td></tr>
+        <tr><td>Values</td><td>Per learner (average) or class total.</td><td>Class total for one class or one team.</td></tr>
+        <tr><td>Fewest learners per link</td><td>Hides links that only a few learners made.</td><td>When a link may come from one or two unusual learners.</td></tr>
+        <tr><td>Show loops</td><td>Draws a behaviour followed by itself.</td><td>Turn off if loops clutter the figure.</td></tr>
+        <tr><td>Merge back-to-back repeats</td><td>Joins consecutive rows of the same behaviour into one episode.</td><td>When your log splits one activity into many rows.</td></tr>
+        <tr><td>Check stability</td><td>Resamples learners 200 times. Links that appear in fewer than 80% of resamples are drawn dashed with a hollow arrowhead.</td><td>Before you report a link.</td></tr>
+        <tr><td>Start each learner at 0′</td><td>Uses each learner's first event as their time zero.</td><td>Turn off when everyone started at the same clock time and that matters.</td></tr>
+        <tr><td>Time as % of each session</td><td>Stretches each session to 0–100%, so phases line up when sessions differ in length.</td><td>When sessions have very different lengths.</td></tr>
+        <tr><td>Session length</td><td>Sets the length of the time axis. Blank means automatic.</td><td>To compare logs on the same time axis.</td></tr>
+        <tr><td>Clock-ring slice</td><td>The size of each ring bar and timeline step. Auto gives about 12 bars.</td><td>Smaller slices show more detail, larger ones are steadier.</td></tr>
+        <tr><td>Frame length</td><td>The size of each frame button. Auto gives about 6 frames.</td><td>To match the phases of your lesson.</td></tr>
+        <tr><td>Theme</td><td><span class="ui">Paper</span> (light), <span class="ui">Screen</span> (dark) or match your device.</td><td>Use Paper for figures you will print.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="export">Save and report</h2>
+    <p>Open <span class="ui">Export</span> above the figure:</p>
+    <ul>
+      <li><b>Figure as PNG</b> for slides and documents.</li>
+      <li><b>Figure as SVG</b> for papers. It stays sharp at any size.</li>
+      <li><b>Numbers as CSV</b>: one row per behaviour and link in the current window, ready for a table or a spreadsheet.</li>
+      <li><b>Copy caption</b>: a figure caption that states the number of learners, the time window and every setting a reader needs.</li>
+    </ul>
+    <p>Everything a reader needs is inside the saved figure: the title with the time window, the colour bar, the key findings and how much of the session was coded. Click the pencil next to the dataset name to rename it; the name appears in the figure and in the file names.</p>
+
+    <h2 id="ai">AI reading (optional)</h2>
+    <p>The <span class="ui">AI reading</span> tab asks a language model for a first reading of the figure you are looking at: what it shows, patterns worth a closer look with other possible explanations, cautions, and checks to run next.</p>
+    <ol class="steps">
+      <li>Choose a provider: Claude (Anthropic API), an OpenAI-compatible API, or a local model on your own computer (Ollama or LM Studio).</li>
+      <li>Enter your own API key if the provider needs one. It is kept in the page's memory unless you tick <span class="ui">Remember the key on this device</span>.</li>
+      <li>Optionally describe your data and what you are looking for. This keeps the reading focused.</li>
+      <li>Click <span class="ui">See exactly what will be sent</span> to check the text, then <span class="ui">Read this figure</span>.</li>
+    </ol>
+    <table>
+      <thead><tr><th>Provider</th><th>What to enter</th></tr></thead>
+      <tbody>
+        <tr><td>Claude (Anthropic API)</td><td>Your API key from the Anthropic console. The model is filled in for you; you can type another.</td></tr>
+        <tr><td>OpenAI-compatible API</td><td>The base URL ending in <code>/v1</code> (OpenAI, OpenRouter, Groq and others), the model name and your key. The service must accept requests from a browser.</td></tr>
+        <tr><td>Local model</td><td>Ollama: <code>http://localhost:11434/v1</code>. LM Studio: <code>http://localhost:1234/v1</code>. A model you have installed. No key, and nothing leaves your computer.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>What leaves your computer</b><p>Only the numbers behind the current figure (minutes and time profile per behaviour, link weights and timing, settings and coverage) and fixed instructions. Never your rows or learner IDs. Nothing is sent until you click <span class="ui">Read this figure</span>.</p></div>
+    <p>Treat the reading as a draft. Check every claim against the figure. If you change the window or settings, the reading is marked as out of date.</p>
+
+    <h2 id="privacy">Privacy and saved data</h2>
+    <ul>
+      <li>Your file is read in your browser and never uploaded. The page loads only its font from Google Fonts, and uses no analytics.</li>
+      <li>The builder remembers your last log, settings and code choices in this browser on this device, so it opens on your figure next time.</li>
+      <li>To remove everything, open <span class="ui">About</span> and click <span class="ui">Clear saved data</span>. Do this on shared computers and when you are done with real student data.</li>
+      <li>Logs larger than about 1.5 MB are not remembered.</li>
+    </ul>
+
+    <h2 id="offline">Use it offline</h2>
+    <p>Click <span class="ui">Download tool</span> in the builder's top bar to save the whole builder as one file, <code>integrated-temporal-network-builder.html</code>. Double-click it to open it in your browser. It works without an internet connection; only the font changes to your system font.</p>
+
+    <h2 id="trouble">Troubleshooting</h2>
+    <h3>Some rows were skipped</h3>
+    <p>The Check step lists rows it could not read, usually because a time or a code is empty or in an unknown format. Fix those cells in your file and load it again.</p>
+    <h3>The times look wrong</h3>
+    <p>Check the time unit in the Check step. Remember that <code>09:12</code> means 9 minutes 12 seconds; write <code>09:12:00</code> for a clock time.</p>
+    <h3>Some episodes seem far too long</h3>
+    <p>Without an <code>end</code> column, an episode lasts until the learner's next episode, so a break inside the session counts as part of the episode before it. Add an <code>end</code> column if you can.</p>
+    <h3>The figure is crowded</h3>
+    <p>Merge similar codes in the Check step, keep <span class="ui">Hide weak links</span> on <span class="ui">Auto</span>, or click a disc to see only its links. More than about ten behaviours make the circle crowded.</p>
+    <h3>The AI reading cannot reach the provider</h3>
+    <p>Some providers do not accept requests from a browser page. For a local model, allow the page's address in Ollama (the <code>OLLAMA_ORIGINS</code> setting) or turn on CORS in LM Studio's server settings.</p>
+    <h3>The PNG uses a different font</h3>
+    <p>PNG files use your system font. Save as SVG if you need the original font.</p>
+
+    <div class="next">
+      <a href="../index.html"><small>&larr; Back</small>Home</a>
+      <a class="r" href="insights.html"><small>Next &rarr;</small>Insights guide</a>
+    </div>
+  </main>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Integrated Temporal Network builder · Manual</span>
+    <nav aria-label="Footer"><a href="../index.html">Home</a><a href="../app/index.html">Builder</a><a href="insights.html">Insights guide</a></nav>
+  </div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
