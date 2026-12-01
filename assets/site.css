@@ -158,3 +158,5 @@ footer.site a{color:var(--muted)}
 .next a:hover{border-color:var(--accent)}
 .next a.r{text-align:right}
 .say{border-left:3px solid var(--accent);background:var(--panel);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-style:italic}
+.more{margin:22px 0 0;color:var(--muted);font-size:16px}
+.hero-fig .figcard{padding:10px}

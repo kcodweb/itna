@@ -46,7 +46,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   d.querySelector('#kp').click(); await wait(100);
   for (const f of [0, 2, 5]) { await frame(f); await save('sample-frame-' + (f + 1)); }
   await frame(-1);
-  await mode('colour'); await save('sample-colour'); await mode('swell');
 
   process.exit(0);
 })();

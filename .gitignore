@@ -4,3 +4,5 @@ node_modules/
 # Internal notes for Claude Code; they mention the paper under blind review.
 CLAUDE.md
 .claude/
+
+.vercel
