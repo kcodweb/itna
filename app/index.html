@@ -579,7 +579,7 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
                 <select id="s-minl"><option value="0">Any</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="-10">10% of learners</option><option value="-25">25% of learners</option></select></label>
               <label class="check"><input type="checkbox" id="s-loops"><span>Show loops<small>A behaviour followed by itself</small></span></label>
               <label class="check"><input type="checkbox" id="s-merge"><span>Merge back-to-back repeats<small>Join rows of the same behaviour in a row into one episode; any gap between them then counts as that behaviour</small></span></label>
-              <label class="check"><input type="checkbox" id="s-stab"><span>Check stability<small>Resample learners 200 times; links that do not hold up are drawn dashed with a hollow arrowhead</small></span></label>
+              <label class="check"><input type="checkbox" id="s-stab"><span>Check stability<small>Resample learners 200 times; links that do not hold up are drawn grey with a hollow arrowhead</small></span></label>
             </div>
           </details>
           <details class="grp" data-keys="sessionLen slice frame norm">
@@ -832,7 +832,7 @@ function stability(c,base){var n=P.learners.length,mem=[],i;for(i=0;i<n;i++)if(!
   var map={},held=0;keys.forEach(function(k){var v=vals[k].sort(function(a,b){return a-b;}),pr=hit[k]/Bn;map[k]={p:pr,lo:v[Math.floor(0.05*(Bn-1))],hi:v[Math.ceil(0.95*(Bn-1))]};if(pr>=STAB_HOLD)held++;});
   c.stab={B:Bn,map:map,held:held,total:keys.length};}
 function unstable(c,k){return !!(c.stab&&c.stab.map[k]&&c.stab.map[k].p<STAB_HOLD);}
-function stabNote(c){var s=c.stab;return 'Stability: '+s.held+' of '+plural(s.total,'shown link')+' hold up in at least '+Math.round(STAB_HOLD*100)+'% of '+s.B+' resamples of learners'+(s.total>s.held?'; dashed links with hollow arrowheads do not':'')+'.';}
+function stabNote(c){var s=c.stab;return 'Stability: '+s.held+' of '+plural(s.total,'shown link')+' hold up in at least '+Math.round(STAB_HOLD*100)+'% of '+s.B+' resamples of learners'+(s.total>s.held?'; grey links with hollow arrowheads do not':'')+'.';}
 function arrowHead(pts,col,op,un,T){return un?'<polygon points="'+pts+'" fill="'+T.bg+'" stroke="'+col+'" stroke-width="1.4" stroke-opacity="'+Math.max(0.6,op).toFixed(2)+'"/>':'<polygon points="'+pts+'" fill="'+col+'" fill-opacity="'+op.toFixed(2)+'"/>';}
 // One sentence on hidden links, for the figure footer, the caption and the AI summary.
 function linkNote(c){var hid=c.edges.length-c.shown.length,why=[],pre=c.lift?'Links count only when seen at least '+LIFT_MIN+' times and more often than chance ('+c.edges.length+' of '+c.cand+' pairs). ':'';
@@ -844,8 +844,8 @@ function linkNote(c){var hid=c.edges.length-c.shown.length,why=[],pre=c.lift?'Li
 /* ---------- figure ---------- */
 function qpt(a,q,b,t){var u=1-t;return {x:u*u*a.x+2*u*t*q.x+t*t*b.x,y:u*u*a.y+2*u*t*q.y+t*t*b.y};}
 function cpt(a,c1,c2,b,t){var u=1-t;return {x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y};}
-function swellSegs(bins,c,maxBin,T,at,op){var out='',so=op==null?'':' stroke-opacity="'+op.toFixed(2)+'"';bins.forEach(function(v,i){if(v<=0||v<0.12*(maxBin||1))return;var ta=(i+0.1)/c.nb,tb=(i+0.9)/c.nb,pts=[];for(var k=0;k<=6;k++)pts.push(at(ta+(tb-ta)*k/6));
-  var mid=Math.min(c.t1,c.t0+(i+0.5)*c.sl);out+='<polyline points="'+ptsStr(pts)+'" fill="none" stroke="'+ramp(mid/c.L,T.ramp)+'" stroke-width="'+f1(2+10*v/(maxBin||1))+'"'+so+' stroke-linecap="butt"><title>'+tr(c.t0+i*c.sl,Math.min(c.t1,c.t0+(i+1)*c.sl))+': '+fw(v)+'</title></polyline>';});return out;}
+function swellSegs(bins,c,maxBin,T,at,op,grey){var out='',so=op==null?'':' stroke-opacity="'+op.toFixed(2)+'"';bins.forEach(function(v,i){if(v<=0||v<0.12*(maxBin||1))return;var ta=(i+0.1)/c.nb,tb=(i+0.9)/c.nb,pts=[];for(var k=0;k<=6;k++)pts.push(at(ta+(tb-ta)*k/6));
+  var mid=Math.min(c.t1,c.t0+(i+0.5)*c.sl);out+='<polyline points="'+ptsStr(pts)+'" fill="none" stroke="'+(grey?T.muted:ramp(mid/c.L,T.ramp))+'" stroke-width="'+f1(2+10*v/(maxBin||1))+'"'+so+' stroke-linecap="butt"><title>'+tr(c.t0+i*c.sl,Math.min(c.t1,c.t0+(i+1)*c.sl))+': '+fw(v)+'</title></polyline>';});return out;}
 function polar(cx,cy,r,deg){var a=deg*Math.PI/180;return {x:cx+r*Math.sin(a),y:cy-r*Math.cos(a)};}
 function arcPath(cx,cy,r,a0,a1){var p0=polar(cx,cy,r,a0),p1=polar(cx,cy,r,a1);return 'M'+f1(p0.x)+' '+f1(p0.y)+' A'+f1(r)+' '+f1(r)+' 0 '+((a1-a0)>180?1:0)+' 1 '+f1(p1.x)+' '+f1(p1.y);}
 function ptsStr(arr){return arr.map(function(p){return f1(p.x)+','+f1(p.y);}).join(' ');}
@@ -869,7 +869,11 @@ function loopGeom(nd,B,al){var a=nd.a,ca=Math.cos(a),la;
   var s=at(nd.ro+1,la-d1),c1=at(rc,la-d2),c2=at(rc,la+d2),tip=at(nd.ro+2,la+d1),v=unit(c2.x-tip.x,c2.y-tip.y);
   return {s:s,c1:c1,c2:c2,tip:tip,e:{x:tip.x+v.x*al*0.85,y:tip.y+v.y*al*0.85},bb:{x:tip.x+v.x*al,y:tip.y+v.y*al},p:{x:-v.y,y:v.x}};}
 
-function unitLabel(){return S.thick==='lift'?'times chance':(S.thick==='count'?'transitions':au()+' in B')+(S.scope==='avg'?' per learner':'');}
+// With a wider link window, a link is not a transition between neighbours, so it is called a link.
+function linkWord(){return (S.window|0)>2?'links':'transitions';}
+// Swells show counts per slice, so they would contradict lift widths: lift always draws plain arrows.
+function edgeMode(){return S.thick==='lift'?'colour':S.edgeStyle;}
+function unitLabel(){return S.thick==='lift'?'times chance':(S.thick==='count'?linkWord():au()+' in B')+(S.scope==='avg'?' per learner':'');}
 
 function sectorPath(cx,cy,r1,r2,a0,a1){var p1=polar(cx,cy,r2,a0),p2=polar(cx,cy,r2,a1),p3=polar(cx,cy,r1,a1),p4=polar(cx,cy,r1,a0),lg=(a1-a0)>180?1:0;
   return 'M'+f1(p1.x)+' '+f1(p1.y)+' A'+f1(r2)+' '+f1(r2)+' 0 '+lg+' 1 '+f1(p2.x)+' '+f1(p2.y)+' L'+f1(p3.x)+' '+f1(p3.y)+' A'+f1(r1)+' '+f1(r1)+' 0 '+lg+' 0 '+f1(p4.x)+' '+f1(p4.y)+'Z';}
@@ -900,11 +904,11 @@ function figureMarkup(c,opt){opt=opt||{};
   others.sort(function(a,b){return a.w-b.w;});
   others.forEach(function(e){var A=nodes[e.f],C=nodes[e.t],rel=e.w/maxW,tip=esc(A.name+' → '+C.name+': '+fw(e.w)+' '+unitLabel()+', '+when(e.mean)),gop=dimmed(e)?' opacity="0.08"':'';
     var ek=e.f+'>'+e.t,un=unstable(c,ek);if(!opt.static)EDGE[ek]=e;
-    if(S.edgeStyle==='swell'){var g=edgeGeom(A,C,10),parts=['<g class="edge" data-k="'+ek+'"'+gop+'><title>'+tip+'</title>'+hitPath(g)+'<path d="M'+f1(g.s.x)+' '+f1(g.s.y)+' Q'+f1(g.q.x)+' '+f1(g.q.y)+' '+f1(g.e.x)+' '+f1(g.e.y)+'" fill="none" stroke="'+T.muted+'" stroke-opacity="'+(un?0.75:0.18+0.62*rel).toFixed(2)+'" stroke-width="'+(un?1.4:1.2)+'"'+(un?' stroke-dasharray="4 3"':'')+'/>'];
-      parts.push(swellSegs(e.bins,c,maxBin,T,function(t){return qpt(g.s,g.q,g.e,t);},0.35+0.65*rel));
-      parts.push(arrowHead(arrowPts(g,4.8),ramp(e.mean/L,T.ramp),0.4+0.6*rel,un,T)+'</g>');o.push(parts.join(''));}
-    else{var wpx=1.2+8.8*rel,al=7+wpx*0.9,g2=edgeGeom(A,C,al),col=ramp(e.mean/L,T.ramp);
-      o.push('<g class="edge" data-k="'+ek+'" opacity="'+(dimmed(e)?0.08:0.9)+'"><title>'+tip+'</title>'+hitPath(g2)+'<path d="M'+f1(g2.s.x)+' '+f1(g2.s.y)+' Q'+f1(g2.q.x)+' '+f1(g2.q.y)+' '+f1(g2.e.x)+' '+f1(g2.e.y)+'" fill="none" stroke="'+col+'" stroke-width="'+f1(wpx)+'"'+(un?' stroke-dasharray="6 4"':'')+'/>'+arrowHead(arrowPts(g2,3.2+wpx*0.55),col,1,un,T)+'</g>');}});
+    if(edgeMode()==='swell'){var g=edgeGeom(A,C,10),parts=['<g class="edge" data-k="'+ek+'"'+gop+'><title>'+tip+'</title>'+hitPath(g)+'<path d="M'+f1(g.s.x)+' '+f1(g.s.y)+' Q'+f1(g.q.x)+' '+f1(g.q.y)+' '+f1(g.e.x)+' '+f1(g.e.y)+'" fill="none" stroke="'+T.muted+'" stroke-opacity="'+(un?0.75:0.18+0.62*rel).toFixed(2)+'" stroke-width="'+(un?1.4:1.2)+'"/>'];
+      parts.push(swellSegs(e.bins,c,maxBin,T,function(t){return qpt(g.s,g.q,g.e,t);},0.35+0.65*rel,un));
+      parts.push(arrowHead(arrowPts(g,4.8),un?T.muted:ramp(e.mean/L,T.ramp),0.4+0.6*rel,un,T)+'</g>');o.push(parts.join(''));}
+    else{var wpx=1.2+8.8*rel,al=7+wpx*0.9,g2=edgeGeom(A,C,al),col=un?T.muted:ramp(e.mean/L,T.ramp);
+      o.push('<g class="edge" data-k="'+ek+'" opacity="'+(dimmed(e)?0.08:0.9)+'"><title>'+tip+'</title>'+hitPath(g2)+'<path d="M'+f1(g2.s.x)+' '+f1(g2.s.y)+' Q'+f1(g2.q.x)+' '+f1(g2.q.y)+' '+f1(g2.e.x)+' '+f1(g2.e.y)+'" fill="none" stroke="'+col+'" stroke-width="'+f1(wpx)+'"/>'+arrowHead(arrowPts(g2,3.2+wpx*0.55),col,1,un,T)+'</g>');}});
 
   // Nodes: disc (area = time share), then the clock ring: one bar per slice, length = share of that slice.
   var maxShr=0;c.shr.forEach(function(r){r.forEach(function(v){maxShr=Math.max(maxShr,v);});});maxShr=opt.maxShr||maxShr||1;
@@ -919,11 +923,11 @@ function figureMarkup(c,opt){opt=opt||{};
     g.push('<circle class="hl" cx="'+f1(nd.x)+'" cy="'+f1(nd.y)+'" r="'+f1(nd.r+2.5)+'" fill="none" stroke="'+T.ink+'" stroke-width="'+(foc===nd.i?2:0)+'"/>');
     g.push('</g>');o.push(g.join(''));});
 
-  loops.forEach(function(e){var nd=nodes[e.f],sw=S.edgeStyle==='swell',rel=e.w/maxW,wpx=sw?1.2:1.2+4.8*rel,al=sw?8:6+wpx*0.8,g=loopGeom(nd,B,al),col=ramp(e.mean/L,T.ramp);
+  loops.forEach(function(e){var nd=nodes[e.f],sw=edgeMode()==='swell',rel=e.w/maxW,wpx=sw?1.2:1.2+4.8*rel,al=sw?8:6+wpx*0.8,g=loopGeom(nd,B,al),col=ramp(e.mean/L,T.ramp);
     var d='M'+f1(g.s.x)+' '+f1(g.s.y)+' C'+f1(g.c1.x)+' '+f1(g.c1.y)+' '+f1(g.c2.x)+' '+f1(g.c2.y)+' '+f1(g.e.x)+' '+f1(g.e.y);
     var lk=e.f+'>'+e.t,lun=unstable(c,lk);if(!opt.static)EDGE[lk]=e;
-    o.push('<g class="edge" data-k="'+e.f+'>'+e.t+'" opacity="'+(dimmed(e)?0.08:0.92)+'"><title>'+esc(nd.name+' repeated: '+fw(e.w)+' '+unitLabel()+', '+when(e.mean))+'</title><path d="'+d+'" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12"/><path d="'+d+'" fill="none" stroke="'+(sw?T.muted:col)+'" stroke-opacity="'+(sw?(lun?0.75:0.18+0.62*rel).toFixed(2):1)+'" stroke-width="'+f1(wpx)+'"'+(lun?' stroke-dasharray="4 3"':'')+'/>'+
-      (sw?swellSegs(e.bins,c,maxBin,T,function(t){return cpt(g.s,g.c1,g.c2,g.e,t);},0.35+0.65*rel):'')+arrowHead(arrowPts(g,sw?4:3+wpx*0.5),col,sw?0.4+0.6*rel:1,lun,T)+'</g>');});
+    o.push('<g class="edge" data-k="'+e.f+'>'+e.t+'" opacity="'+(dimmed(e)?0.08:0.92)+'"><title>'+esc(nd.name+' repeated: '+fw(e.w)+' '+unitLabel()+', '+when(e.mean))+'</title><path d="'+d+'" fill="none" stroke="#000" stroke-opacity="0" stroke-width="12"/><path d="'+d+'" fill="none" stroke="'+(sw||lun?T.muted:col)+'" stroke-opacity="'+(sw?(lun?0.75:0.18+0.62*rel).toFixed(2):1)+'" stroke-width="'+f1(wpx)+'"/>'+
+      (sw?swellSegs(e.bins,c,maxBin,T,function(t){return cpt(g.s,g.c1,g.c2,g.e,t);},0.35+0.65*rel,lun):'')+arrowHead(arrowPts(g,sw?4:3+wpx*0.5),lun?T.muted:col,sw?0.4+0.6*rel:1,lun,T)+'</g>');});
 
   // Labels: minute numbers at the quarter points of the selected disc's clock ring, then name / minutes (share) / peak slice,
   // placed beside side nodes and above or below the others, so they stay clear of the arrows between nodes.
@@ -967,7 +971,7 @@ function figureMarkup(c,opt){opt=opt||{};
   o.unshift('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+T.bg+'"/>');
 
   var bx=572,bw=204,by=40;
-  o.push('<text x="'+bx+'" y="'+(by-8)+'" font-size="12" fill="'+T.muted+'">'+(S.edgeStyle==='swell'?'Swell':'Arrow')+' colour = '+tword()+' of session'+'</text>');
+  o.push('<text x="'+bx+'" y="'+(by-8)+'" font-size="12" fill="'+T.muted+'">'+(edgeMode()==='swell'?'Swell':'Arrow')+' colour = '+tword()+' of session'+'</text>');
   o.push('<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="8" rx="4" fill="url(#tg)"/>');
   o.push('<rect x="'+f1(bx+bw*t0/L)+'" y="'+(by-3)+'" width="'+f1(Math.max(2,bw*win/L))+'" height="14" rx="3" fill="none" stroke="'+T.ink+'" stroke-width="1"/>');
   o.push('<text x="'+bx+'" y="'+(by+26)+'" font-size="12" fill="'+T.muted+'">'+tp(0)+'</text><text x="'+(bx+bw/2)+'" y="'+(by+26)+'" font-size="12" text-anchor="middle" fill="'+T.muted+'">'+tp(L/2)+'</text><text x="'+(bx+bw)+'" y="'+(by+26)+'" font-size="12" text-anchor="end" fill="'+T.muted+'">'+tp(L)+'</text>');
@@ -1024,13 +1028,13 @@ function drawLegend(){var T=tokens(),w=Math.max(2,S.window|0);
   var q=[0.25,0.5,0.75].map(function(x){return tp(D?D.L*x:0);}).join(', '),sl=D?D.sl:5;
   $('#lg-ring').textContent='one bar per '+td(sl)+' slice, read like a clock: '+tp(0)+' at the top (the dark tick), then '+q+' clockwise (select a disc to see these times on its ring). A longer bar means more of that slice was spent in the behaviour. Faded bars fall outside the window. The label under each disc names its peak slice.';
   $('#lg-arrow').textContent=w===2?'B came right after A':'B came within '+(w-1)+' actions after A';
-  $('#lg-thick').textContent=S.thick==='lift'?'Thickness = how many times more often B followed A than chance (observed \u00f7 expected, given how often each code occurs). Only links seen at least '+LIFT_MIN+' times and above chance are drawn.':'Thickness = '+(S.thick==='count'?'transitions':'time spent in B')+(S.scope==='avg'?' per learner.':' across the class.');
+  $('#lg-thick').textContent=S.thick==='lift'?'Thickness = how many times more often B followed A than chance (observed \u00f7 expected, given how often each code occurs). Only links seen at least '+LIFT_MIN+' times and above chance are drawn. Arrows are plain (no timeline swells) for this setting.':'Thickness = '+(S.thick==='count'?linkWord():'time spent in B')+(S.scope==='avg'?' per learner.':' across the class.');
   var ico=$('#lg-edge-ico');
-  if(S.edgeStyle==='swell'){ico.innerHTML='<line x1="2" y1="15" x2="34" y2="15" stroke="currentColor" stroke-opacity=".4"/><line x1="8" y1="15" x2="14" y2="15" stroke="'+T.ramp[0]+'" stroke-width="3"/><line x1="17" y1="15" x2="24" y2="15" stroke="'+T.ramp[1]+'" stroke-width="8"/><polygon points="38,15 32,11 32,19" fill="currentColor" fill-opacity=".6"/>';
+  if(edgeMode()==='swell'){ico.innerHTML='<line x1="2" y1="15" x2="34" y2="15" stroke="currentColor" stroke-opacity=".4"/><line x1="8" y1="15" x2="14" y2="15" stroke="'+T.ramp[0]+'" stroke-width="3"/><line x1="17" y1="15" x2="24" y2="15" stroke="'+T.ramp[1]+'" stroke-width="8"/><polygon points="38,15 32,11 32,19" fill="currentColor" fill-opacity=".6"/>';
     $('#lg-edge').innerHTML='<b>When it followed</b> (arrow swells): where the link happened, coloured early to late.<span class="long"> Every arrow is also a time axis for the window, running from '+tp(view.t0)+' at A to '+tp(view.t1)+' at B, in '+td(sl)+' slices; slices with very few links are left out. Fainter arrows are weaker links.</span>';}
   else{ico.innerHTML='<line x1="2" y1="9" x2="36" y2="9" stroke="'+T.ramp[0]+'" stroke-width="3"/><line x1="2" y1="21" x2="36" y2="21" stroke="'+T.ramp[2]+'" stroke-width="3"/>';
     $('#lg-edge').innerHTML='<b>When it followed</b> (arrow colour): the average '+tword()+' the link happened, from early to late.';}
-  if(S.stab)$('#lg-edge').innerHTML+=' <b>Dashed, hollow head</b>: an unstable link.<span class="long"> It is shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples of learners.</span>';
+  if(S.stab)$('#lg-edge').innerHTML+=' <b>Grey, hollow head</b>: an unstable link.<span class="long"> It is shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples of learners.</span>';
   $('#lg-barmid').textContent='Arrow colour = '+tword()+' of session';
   $('#lg-bar').style.background='linear-gradient(90deg,'+T.ramp.join(',')+')';}
 
@@ -1059,7 +1063,7 @@ function syncWindowUI(){var L=D.L;$('#r0').value=String(view.t0);$('#r1').value=
   // The window slider and activity strip appear only for a custom window.
   var wr=$('#win');wr.hidden=!(winOpen||view.frame===-2);$('#win-toggle').setAttribute('aria-pressed',String(!wr.hidden));
   Array.prototype.forEach.call(document.querySelectorAll('#frames [data-f]'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.f===view.frame));});
-  Array.prototype.forEach.call(document.querySelectorAll('.arrows [data-e]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.e===S.edgeStyle));});
+  Array.prototype.forEach.call(document.querySelectorAll('.arrows [data-e]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.e===edgeMode()));b.disabled=b.dataset.e==='swell'&&S.thick==='lift';b.title=b.disabled?'Timeline arrows show counts, so they are off while Arrow thickness is Times more than chance':'';});
   var pl=$('#play');if(pl){pl.textContent=playTimer?'Pause':'Play';pl.setAttribute('aria-pressed',String(!!playTimer));}}
 function setFrame(i){var L=D.L;if(i<0)view={t0:0,t1:L,frame:-1};else view={t0:i*D.fr,t1:Math.min((i+1)*D.fr,L),frame:i};render();}
 function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}}
@@ -1088,7 +1092,7 @@ function drawCompare(){var sc=S.scope;S.scope='avg';try{
   var maxW=0,maxBin=0,maxShr=0;cs.forEach(function(c){c.shown.forEach(function(e){maxW=Math.max(maxW,e.w);maxBin=Math.max(maxBin,Math.max.apply(null,e.bins));});c.shr.forEach(function(r){r.forEach(function(v){maxShr=Math.max(maxShr,v);});});});
   CMP=cs.map(function(c){return {c:c,m:figureMarkup(c,{static:true,maxW:maxW||1,maxBin:maxBin,maxShr:maxShr||1})};});
   $('#cmp-grid').innerHTML=CMP.map(function(x){return '<figure><svg viewBox="0 0 '+x.m.W+' '+x.m.H+'" role="img" font-family="'+x.m.font+'" aria-label="'+esc(x.m.title+'. '+x.m.desc)+'">'+x.m.inner+'</svg></figure>';}).join('');
-  $('#cmp-note').textContent='Shared scales: per-learner values, the same link threshold ('+(all.thr>0?fw(all.thr)+' '+unitLabel():'all links')+'), and the same disc, ring and arrow sizes.'+(P.groups.length>6?' Showing the first 6 of '+P.groups.length+' groups.':'')+(sc==='sum'?' Class totals are shown per learner here so groups of different sizes compare fairly.':'');
+  $('#cmp-note').textContent='Shared scales: per-learner values, the same link threshold ('+(all.thr>0?fw(all.thr)+' '+unitLabel():'all links')+'), and the same disc, ring and arrow sizes.'+(P.groups.length>6?' Showing the first 6 of '+P.groups.length+' groups.':'')+(function(){var sm=cs.filter(function(c){return c.n<10;}).map(function(c){return c.groupName+' ('+c.n+')';});return sm.length?' Small groups: '+sm.join(', ')+'. With fewer than 10 learners, a few learners can change the picture, so read these differences with extra care.':'';})()+(sc==='sum'?' Class totals are shown per learner here so groups of different sizes compare fairly.':'');
   drawDiff(cs);}finally{S.scope=sc;}}
 function drawDiff(cs){var el=$('#cmp-diff');if(cs.length<2){el.innerHTML='';return;}
   if(cmpA>=cs.length)cmpA=0;if(cmpB>=cs.length||cmpB===cmpA)cmpB=cmpA===0?1:0;
@@ -1356,13 +1360,13 @@ function copyText(t,okMsg){var fail='Copying isn’t allowed here. Select the te
   if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText(t).then(function(){toast(okMsg);},fallback);else fallback();}
 // The reporting details a reader needs to interpret the figure (sample, window, link window, weights, alignment, merging, coverage).
 function caption(c){var avg=S.scope==='avg',w=Math.max(2,S.window|0),cap=(c.t1-c.t0)*(avg?1:c.n),coded=c.mins.reduce(function(a,b){return a+b;},0),
-  wt=S.thick==='lift'?'times more often than chance (observed \u00f7 expected transitions, given how often each code occurs; pairs seen fewer than '+LIFT_MIN+' times are left out)':(S.thick==='count'?'transitions':'time spent in B')+(avg?' per learner':' across the class');
+  wt=S.thick==='lift'?'times more often than chance (observed \u00f7 expected transitions, given how often each code occurs; pairs seen fewer than '+LIFT_MIN+' times are left out)':(S.thick==='count'?linkWord():'time spent in B')+(avg?' per learner':' across the class');
   return 'Integrated temporal network (descriptive) of coded episodes from '+plural(c.n,'learner')+(c.groupName?' in group '+c.groupName:'')+', '+tr(c.t0,c.t1)+' of a session lasting '+tp(c.L)+(view.frame>=0?' (frame '+(view.frame+1)+' of '+Math.ceil(c.L/D.fr-1e-9)+')':'')+'. '+
     'Disc area is proportional to the share of the window spent in each behaviour ('+(avg?'mean per learner':'class total')+'); the ring of bars around each disc shows the share of each '+td(c.sl)+' slice of the session spent in that behaviour, read clockwise from '+tp(0)+' at the top. '+
     'An arrow A \u2192 B means B began within '+(w-1)+' action'+(w>2?'s':'')+' after A (moving window, w = '+w+'). '+
-    (S.edgeStyle==='swell'?(S.thick==='lift'?'Line strength shows '+wt+'. ':'')+'Each arrow doubles as a timeline of the window: it swells in proportion to the '+(S.thick==='lift'?'transitions per learner':wt)+' in each '+td(c.sl)+' slice, coloured from early (violet) to late (amber), and fainter arrows are weaker links. ':'Arrow width shows '+wt+' and colour shows the mean '+tword()+' of the link, from early (violet) to late (amber). ')+
+    (edgeMode()==='swell'?(S.thick==='lift'?'Line strength shows '+wt+'. ':'')+'Each arrow doubles as a timeline of the window: it swells in proportion to the '+(S.thick==='lift'?'transitions per learner':wt)+' in each '+td(c.sl)+' slice, coloured from early (violet) to late (amber), and fainter arrows are weaker links. ':'Arrow width shows '+wt+' and colour shows the mean '+tword()+' of the link, from early (violet) to late (amber). ')+
     (S.norm?'Each learner’s session is stretched to 0–100% (normalised time)':'Learners '+(S.align?'are aligned to their own first event':'share one clock'))+'; back-to-back repeats are '+(S.merge?'merged':'not merged')+'; '+linkNote(c).replace(/\.$/,'').replace(/^./,function(m){return m.toLowerCase();})+'; self-loops are '+(S.loops?'shown':'hidden')+'. '+
-    'Coded behaviours cover '+fmt(coded/af())+' of '+ta(cap)+(avg?' per learner':'')+' in the window.'+(c.stab?' A stability check resampled learners '+c.stab.B+' times; dashed links with hollow arrowheads are shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples.':'')+' No statistical tests are involved.';}
+    'Coded behaviours cover '+fmt(coded/af())+' of '+ta(cap)+(avg?' per learner':'')+' in the window.'+(c.stab?' A stability check resampled learners '+c.stab.B+' times; grey links with hollow arrowheads are shown in fewer than '+Math.round(STAB_HOLD*100)+'% of resamples.':'')+' No statistical tests are involved.';}
 function captionCompare(){var sc=S.scope;S.scope='avg';try{var first=CMP[0].c,rest=caption(first),i=rest.indexOf('. ');rest=i>=0?rest.slice(i+2):rest;
   var cov=CMP.map(function(x){var m=/Coded behaviours cover (.+?) per learner in the window\./.exec(caption(x.c));return x.c.groupName+' '+(m?m[1]:'');}).join('; ');
   rest=rest.replace(/Coded behaviours cover .+? per learner in the window\./,'Coded behaviours cover, per learner: '+cov+'.');
@@ -1422,7 +1426,7 @@ function figureBrief(c){var avg=S.scope==='avg',u=avg?' per learner':' (class to
   o.push('Time units: '+unitName+'.');
   o.push('Data: '+plural(c.n,'learner')+', '+plural(eps,'episode')+', '+plural(c.B,'behaviour')+'; session length '+tp(c.L)+'.'+(D.filled?' '+plural(D.filled,'episode')+' had no usable end time and run until the learner\u2019s next episode.':''));
   o.push('Window shown: '+tr(c.t0,c.t1)+' ('+viewName(c)+'); '+plural(inWin,'episode')+' start in it.');
-  o.push('Settings: link window w = '+w+' (B counts as following A when it starts within '+(w-1)+' action'+(w>2?'s':'')+' after A); arrow weight = '+(S.thick==='lift'?'observed \u00f7 expected transitions (times more often than chance; pairs seen fewer than '+LIFT_MIN+' times left out)':(S.thick==='count'?'transitions':'time spent in B ('+au()+')')+u)+'; '+linkNote(c).replace(/\.$/,'').replace(/^./,function(m){return m.toLowerCase();})+'; self-loops '+(S.loops?'shown':'hidden')+'; back-to-back repeats '+(S.merge?'merged':'not merged')+'; learners '+(S.norm?'each stretched to 0–100% of their own session (normalised time)':S.align?'aligned to their own first event':'on one shared clock')+'; clock-ring slice '+lenLbl(c.sl)+'.');
+  o.push('Settings: link window w = '+w+' (B counts as following A when it starts within '+(w-1)+' action'+(w>2?'s':'')+' after A); arrow weight = '+(S.thick==='lift'?'observed \u00f7 expected transitions (times more often than chance; pairs seen fewer than '+LIFT_MIN+' times left out)':(S.thick==='count'?linkWord():'time spent in B ('+au()+')')+u)+'; '+linkNote(c).replace(/\.$/,'').replace(/^./,function(m){return m.toLowerCase();})+'; self-loops '+(S.loops?'shown':'hidden')+'; back-to-back repeats '+(S.merge?'merged':'not merged')+'; learners '+(S.norm?'each stretched to 0–100% of their own session (normalised time)':S.align?'aligned to their own first event':'on one shared clock')+'; clock-ring slice '+lenLbl(c.sl)+'.');
   o.push('Coverage: coded behaviours fill '+fmt(coded/af())+' of '+ta(cap)+u+' in the window ('+(coded>cap*1.001?'episodes overlap':ta(cap-coded)+' uncoded')+').');
   o.push('','BEHAVIOURS: time in the window'+u+', % of the window, busiest slice in the window, then the time profile over the whole session (% of each '+td(c.sl)+' slice spent in the behaviour, mean per learner'+(c.NS>24?'; empty slices left out':'')+').');
   P.behaviours.forEach(function(name,b){var prof=[];for(var k=0;k<c.NS;k++){var pc=Math.round(c.shr[b][k]*100);if(pc>0||c.NS<=24)prof.push(sl(k)+' '+pc+'%');}

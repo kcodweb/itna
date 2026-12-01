@@ -561,6 +561,7 @@ const svgOk = (svg) => {
     await wait(30);
     assert(/for 2 groups side by side \(Morning: 6 learners; Evening: 6 learners\)/.test(copied), copied);
     assert(/Coded behaviours cover, per learner: Morning .+ of .+; Evening .+ of /.test(copied), 'each group gets its own coverage: ' + copied);
+    assert(/Small groups: Morning \(6\), Evening \(6\)/.test(d.querySelector('#cmp-note').textContent), d.querySelector('#cmp-note').textContent);
     await setSel('#grp', '-1');
     assert(!d.querySelector('#figbox').hidden && d.querySelector('#compare').hidden);
   });
@@ -681,6 +682,29 @@ const svgOk = (svg) => {
     r.d.querySelector('#frames [data-f="0"]').click();
     await wait(80);
     assert(/^0–10′\. Most time: /.test(r.d.querySelector('#live').textContent), r.d.querySelector('#live').textContent);
+  });
+
+  await t('times more than chance draws plain arrows, wider windows say links, unstable links are grey', async () => {
+    const r = load(null, 'https://example.org/site/app/?sample');
+    await wait(300);
+    const sel = async (id, val) => { const el = r.d.querySelector(id); if (el.type === 'checkbox') el.checked = val; else el.value = val; el.dispatchEvent(new r.w.Event('change', { bubbles: true })); await wait(120); };
+    const net = r.d.querySelector('#net');
+    assert(net.querySelectorAll('.edge polyline').length > 0, 'timeline swells by default');
+    await sel('#s-thick', 'lift');
+    assert.strictEqual(net.querySelectorAll('.edge polyline').length, 0, 'no swells while arrows show times more than chance');
+    assert(r.d.querySelector('.arrows [data-e="swell"]').disabled, 'the Timeline choice is off for this setting');
+    assert(/Arrows are plain/.test(r.d.querySelector('#lg-thick').textContent));
+    await sel('#s-thick', 'count');
+    assert(!r.d.querySelector('.arrows [data-e="swell"]').disabled);
+    await sel('#s-window', '3');
+    assert(/links per learner/.test(net.textContent) && !/transitions per learner/.test(net.textContent), 'wider window says links');
+    await sel('#s-window', '2');
+    assert(/transitions per learner/.test(net.textContent));
+    await sel('#s-stab', true);
+    await wait(300);
+    assert(!/stroke-dasharray/.test(net.innerHTML), 'unstable links are not dashed');
+    assert(/grey links with hollow arrowheads/.test(net.textContent) || /hold up in at least 80%/.test(net.textContent), net.textContent.slice(-300));
+    assert.deepStrictEqual(r.errors, []);
   });
 
   console.log(`\n${passed} tests passed`);
