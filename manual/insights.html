@@ -59,6 +59,8 @@
     <h1>Insights guide</h1>
     <p class="lede">The figure shows a lot at once. This guide tells you where to look first, which patterns are worth noticing, and how to check them before you draw a conclusion.</p>
 
+    <div class="callout start"><b>Teachers: start here</b><p>Go straight to <a href="#teachers">Questions teachers ask</a>, then try the <a href="#example">worked example</a> with the sample.</p></div>
+
     <h2 id="question">Start with a question</h2>
     <p>A figure without a question invites fishing: if you step through enough frames and groups, something will always look different. Write down what you want to know before you open the figure. For example:</p>
     <ul>
@@ -79,7 +81,7 @@
       <li><b>When the links happened: read the swellings.</b> Does a strong link happen all the time, or only in one part of the session? Compare it with the rings of the two behaviours it connects.</li>
       <li><b>How it changes: step through frames or groups.</b> Use the frame buttons or <span class="ui">Play</span>, and <span class="ui">Groups side by side</span> if you have groups. Ask what appears, what disappears and what moves.</li>
     </ol>
-    <div class="callout"><b>Let the tool point the way</b><p>Turn on <span class="ui">View → Key points</span>. The figure then numbers the behaviour with most time, the strongest link and the busiest moment, and the footer explains each one.</p></div>
+    <div class="callout"><b>Let the tool point the way</b><p>Turn on <span class="ui">Options → Key points</span>. The figure then numbers the behaviour with most time, the strongest link and the busiest moment, and the footer explains each one.</p></div>
 
     <h2 id="patterns">Patterns to look for</h2>
     <p>Each pattern below is a reason to look closer, not a finding. The last column says how to check it.</p>
@@ -126,8 +128,8 @@
       <li><b>When the links happened.</b> The Monitoring ⇄ Debugging cycle swells around minute 32, in the middle of the session.</li>
       <li><b>How it changes.</b> In 0–10′, Planning takes half the time. In 20–30′, Debugging fills 64% of the frame. In 50–60′, Evaluation leads, often followed by Monitoring.</li>
     </ol>
-    <p>Now a second look. Debugging is so common that it attracts arrows simply because it happens so often. Set <span class="ui">Arrow thickness</span> to <span class="ui">Times more than chance</span>: the strongest link becomes <b>Debugging → Help seeking</b>. Learners asked for help after debugging 1.6 times more often than expected from how common the two behaviours are, around minute 35, and the link held in 99% of the stability resamples. This small disc points to the moment a teacher might plan to step in.</p>
-    <div class="say">In this sample, help seeking took little time (2.3 minutes per learner), but it followed debugging more often than expected, mostly around minute 35. A teacher could plan a short check-in just after the half-way point.</div>
+    <p>Now a second look. Debugging is so common that it attracts arrows simply because it happens so often. Set <span class="ui">Arrow thickness</span> to <span class="ui">Times more than chance</span>: the strongest link becomes <b>Debugging → Help seeking</b>. Learners asked for help after debugging 1.6 times more often than expected from how common the two behaviours are, around minute 35, and the link held in 99% of the stability resamples. A small disc can still mark an important moment.</p>
+    <div class="say">In this sample, help seeking took little time (2.3 minutes per learner), but it followed debugging more often than expected, mostly around minute 35. In real data, a pattern like this would be worth checking with the class before planning a check-in at that time.</div>
 
     <h2 id="check">Check before you claim</h2>
     <p>Before you write a pattern down, run these checks. They take a minute and make your statement much safer.</p>
@@ -135,7 +137,7 @@
       <li><b>How many learners?</b> Point at the arrow or disc. A link made by 3 of 30 learners says little about the class.</li>
       <li><b>Does it hold up?</b> Turn on <span class="ui">Check stability</span>. Dashed arrows with a hollow head appear in fewer than 80% of resamples of learners. In the sample, Evaluation → Monitoring held in only 78%, so it is drawn dashed.</li>
       <li><b>Is it more than chance?</b> Switch to <span class="ui">Times more than chance</span> and see whether the link is still there.</li>
-      <li><b>Does it depend on a setting?</b> Change the <span class="ui">Link window</span> from <span class="ui">Next action</span> to <span class="ui">Within 3</span>, or try a different <span class="ui">Clock-ring slice</span>. A pattern that survives these changes is worth more.</li>
+      <li><b>Does it depend on a setting?</b> Change the <span class="ui">Link window</span> from <span class="ui">Next action</span> to <span class="ui">Within 2</span>, or try a different <span class="ui">Clock-ring slice</span>. A pattern that survives these changes is worth more.</li>
       <li><b>Enough data in the frame?</b> The number on each frame button is how many episodes start in it. Thin frames give unsteady figures.</li>
     </ul>
 
@@ -146,7 +148,7 @@
       <tbody>
         <tr><td>Describe</td><td>"In this session, learners spent most time debugging (24.6 minutes per learner, 41%), mostly between minutes 20 and 35."</td><td>The figure.</td></tr>
         <tr><td>Describe, with checks</td><td>"Monitoring → Debugging was the strongest link, made by 28 of 30 learners and present in all stability resamples."</td><td>The figure, the learner count and the stability check.</td></tr>
-        <tr><td>Compare</td><td>"Group A appeared to cycle between explaining and proposing more often than group B."</td><td>Treat as exploratory. For a firm claim, test the difference with a statistical method such as ONA or transition network analysis.</td></tr>
+        <tr><td>Compare</td><td>"Group A appeared to cycle between explaining and proposing more often than group B."</td><td>Treat as exploratory. For a firm claim, test the difference statistically, for example with permutation tests on ONA or transition network models.</td></tr>
         <tr><td>Explain causes</td><td>"Debugging caused learners to seek help."</td><td>Outside what this figure can show. The figure shows what followed what, not why.</td></tr>
       </tbody>
     </table>

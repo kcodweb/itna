@@ -560,6 +560,7 @@ const svgOk = (svg) => {
     d.querySelector('#copy-cap').click();
     await wait(30);
     assert(/for 2 groups side by side \(Morning: 6 learners; Evening: 6 learners\)/.test(copied), copied);
+    assert(/Coded behaviours cover, per learner: Morning .+ of .+; Evening .+ of /.test(copied), 'each group gets its own coverage: ' + copied);
     await setSel('#grp', '-1');
     assert(!d.querySelector('#figbox').hidden && d.querySelector('#compare').hidden);
   });
@@ -655,6 +656,31 @@ const svgOk = (svg) => {
     const copy = load(null, 'file:///C:/Users/me/Downloads/integrated-temporal-network-builder.html');
     await wait(200);
     assert(copy.d.querySelector('#manual-link').hidden, 'hidden in the downloaded copy');
+  });
+
+  await t('New file starts with an empty paste box', async () => {
+    const r = load(null, 'https://example.org/site/app/?sample');
+    await wait(300);
+    assert(r.d.querySelector('#data').value.length > 1000, 'the sample is in the box after loading it');
+    r.d.querySelector('#to-start').click();
+    await wait(50);
+    assert.strictEqual(r.d.querySelector('#data').value, '', 'the old log is not left in the paste box');
+    assert(!r.d.querySelector('#stage-start').hidden);
+  });
+
+  await t('the upload screen is one task, and Download lives in About', async () => {
+    assert(!d.querySelector('.features') && !d.querySelector('#dl-tool-2') && !d.querySelector('#build-2'));
+    assert(d.querySelector('#about').contains(d.querySelector('#dl-tool')), 'the download button is in About');
+    assert.strictEqual(d.querySelector('#view-menu summary').textContent.trim(), 'Options');
+    assert.strictEqual(d.querySelector('#net').getAttribute('role'), 'group', 'focusable discs are not hidden inside an image');
+  });
+
+  await t('changing the time window is announced to screen readers', async () => {
+    const r = load(null, 'https://example.org/site/app/?sample');
+    await wait(300);
+    r.d.querySelector('#frames [data-f="0"]').click();
+    await wait(80);
+    assert(/^0–10′\. Most time: /.test(r.d.querySelector('#live').textContent), r.d.querySelector('#live').textContent);
   });
 
   console.log(`\n${passed} tests passed`);

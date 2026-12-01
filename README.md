@@ -18,7 +18,7 @@ It works with self-regulated learning codes, collaboration moves, clickstream ev
 | | |
 |---|---|
 | **Open the builder** | `app/index.html` on the project website, or open the file from this folder |
-| **Try it with sample data** | `app/index.html?sample` loads 30 synthetic learners |
+| **Try the sample** | `app/index.html?sample` loads 30 synthetic learners |
 | **Manual** | [`manual/index.html`](manual/index.html): prepare your data, build the figure, read it, change the settings, export |
 | **Insights guide** | [`manual/insights.html`](manual/insights.html): what to look for, how to check it, and how to write it up |
 
@@ -51,7 +51,7 @@ Times can be plain numbers (read as minutes), `12:30` (minutes and seconds), `09
 
 ## Use it offline
 
-Click **Download tool** in the builder to save it as one HTML file. Open that file in Chrome, Edge, Firefox or Safari. It needs no installation and no internet connection.
+In the builder, open **About** and click **Download the builder (HTML)** to save it as one file. Open that file in Chrome, Edge, Firefox or Safari. It needs no installation and no internet connection.
 
 ## Privacy
 

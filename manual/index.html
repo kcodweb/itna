@@ -63,10 +63,12 @@
     <h1>Manual</h1>
     <p class="lede">Everything you need to go from a log file to a figure you can read, explain and share. Each section is short, and you only need the first five to get started.</p>
 
+    <div class="callout start"><b>Teachers: start here</b><p>Read <a href="#quick-start">Quick start</a> and <a href="#read">Read the figure</a>. That is all you need for a first try. Then see <a href="insights.html#teachers">Questions teachers ask</a> in the insights guide.</p></div>
+
     <h2 id="quick-start">Quick start</h2>
-    <p>Try the tool in two minutes with the built-in sample before you use your own data.</p>
+    <p>Try the builder in two minutes with the built-in sample before you use your own data.</p>
     <ol class="steps">
-      <li>Open the builder and click <span class="ui">Try the sample of 30 synthetic learners</span>, or go straight to <a href="../app/index.html?sample">the builder with the sample loaded</a>.</li>
+      <li>Open the builder and click <span class="ui">Try the sample</span>, or go straight to <a href="../app/index.html?sample">the builder with the sample loaded</a>.</li>
       <li>Look at the biggest disc. That is where learners spent most of their time.</li>
       <li>Click the frame buttons above the figure (<span class="ui">0–10′</span>, <span class="ui">10–20′</span> and so on) to see how the session changes.</li>
       <li>Click a disc to see only its links. Press <kbd>Esc</kbd> to clear it.</li>
@@ -133,12 +135,12 @@ S01,Debugging,09:03:45,09:07:10</code></pre>
       <figcaption>The parts of the figure. The numbers match the list below.</figcaption>
     </figure>
     <ol>
-      <li><b>Disc size: how long.</b> The area of a disc is the share of the time window spent in that behaviour.</li>
-      <li><b>Clock ring: when.</b> One bar per time slice, read like a clock. A longer bar means more time in that slice.</li>
-      <li><b>The tick at the top</b> marks the start of the session (0′). Time runs clockwise.</li>
+      <li><b>How long (disc size).</b> The area of a disc is the share of the time window spent in that behaviour.</li>
+      <li><b>When (ring).</b> One bar per time slice, read like a clock. A longer bar means more time in that slice.</li>
+      <li><b>The tick at the top</b> marks the start of the session (0′). Time runs clockwise. 25′ means minute 25.</li>
       <li><b>Label.</b> The name, minutes per learner, percentage of the window, and the busiest slice (<i>peak</i>).</li>
-      <li><b>Arrow: what came next.</b> An arrow from A to B means B followed A. Thicker means more often.</li>
-      <li><b>Swelling: when the link happened.</b> Each arrow is also a timeline. It swells in the slices where the link happened.</li>
+      <li><b>What came next (arrow).</b> An arrow from A to B means B followed A. Stronger links are drawn darker and wider.</li>
+      <li><b>When it followed (arrow swells).</b> Each arrow is also a timeline. It swells in the slices where the link happened.</li>
       <li><b>Colour bar.</b> Violet means early in the session and amber means late.</li>
     </ol>
     <p>A <b>loop</b> on a disc means the behaviour followed itself. Under the figure, the <b>footer</b> names the behaviour with most time, the strongest link and how much of the session was coded, and says how many weak links are hidden. The <b>size key</b> shows the disc sizes for 10% and 25% of the time.</p>
@@ -150,7 +152,7 @@ S01,Debugging,09:03:45,09:07:10</code></pre>
     <ul>
       <li><b>Frame buttons.</b> <span class="ui">Whole session</span> shows everything. The other buttons show one part of the session, for example <span class="ui">20–30′</span>. The small number on each button is how many episodes start in that frame, so you can spot frames with little data.</li>
       <li><b>Play</b> steps through the frames one after another.</li>
-      <li><b>Custom window.</b> Open <span class="ui">View</span> and choose <span class="ui">Custom window</span> to drag any stretch of the session. The strip above the slider shows when episodes start.</li>
+      <li><b>Custom window.</b> Open <span class="ui">Options</span> and choose <span class="ui">Custom window</span> to drag any stretch of the session. The strip above the slider shows when episodes start.</li>
     </ul>
     <h3>Focus on one behaviour</h3>
     <ul>
@@ -159,8 +161,8 @@ S01,Debugging,09:03:45,09:07:10</code></pre>
     </ul>
     <h3>Change the view</h3>
     <ul>
-      <li><span class="ui">View → Timeline</span> draws arrows that swell over time. <span class="ui">Colour only</span> draws plain arrows with one colour for the average time.</li>
-      <li><span class="ui">View → Key points</span> numbers the main findings on the figure: most time, strongest link and busiest moment.</li>
+      <li><span class="ui">Options → Timeline</span> draws arrows that swell over time. <span class="ui">Colour only</span> draws plain arrows with one colour for the average time.</li>
+      <li><span class="ui">Options → Key points</span> numbers the main findings on the figure: most time, strongest link and busiest moment.</li>
     </ul>
     <h3>The side panel</h3>
     <p><span class="ui">Guide</span> explains every part of the figure for your current settings. <span class="ui">Settings</span> holds the options below. <span class="ui">Behaviour</span> shows details for the selected disc. <span class="ui">AI reading</span> is optional.</p>
@@ -184,20 +186,20 @@ S01,Debugging,09:03:45,09:07:10</code></pre>
       <li>After building, use <span class="ui">Learners</span> above the figure to show one group at a time.</li>
       <li>Choose <span class="ui">Groups side by side</span> to draw all groups on shared scales, with a table of the largest differences between two groups you pick.</li>
     </ol>
-    <div class="callout caution"><b>Differences are exploratory</b><p>The tool does not test whether groups differ. Use the differences to decide what to look at next, and use a statistical method such as ONA or transition network analysis before you claim a difference.</p></div>
+    <div class="callout caution"><b>Differences are exploratory</b><p>The tool does not test whether groups differ. Use the differences to decide what to look at next, and test the difference with a statistical method before you claim it, for example permutation tests on ONA or transition network models.</p></div>
 
     <h2 id="settings">Settings</h2>
     <p>The defaults suit most logs. The <span class="ui">Settings</span> tab shows the three you are most likely to change; the rest are in the groups below them, which show how many settings you have changed.</p>
     <table>
       <thead><tr><th>Setting</th><th>What it does</th><th>When to change it</th></tr></thead>
       <tbody>
-        <tr><td>Link window</td><td><span class="ui">Next action</span> links each episode to the one before it. <span class="ui">Within 3</span> also links episodes two steps apart, and so on.</td><td>Use a wider window if behaviours affect each other over a few steps.</td></tr>
+        <tr><td>Link window</td><td><span class="ui">Next action</span> links each episode to the one before it. <span class="ui">Within 2</span> also links episodes two steps apart, and so on.</td><td>Use a wider window if behaviours affect each other over a few steps.</td></tr>
         <tr><td>Arrow thickness</td><td><span class="ui">Transitions</span>: how often B followed A. <span class="ui">Minutes in B</span>: how much time followed. <span class="ui">Times more than chance</span>: how much more often than expected from how common each code is.</td><td>Use <i>times more than chance</i> when one very common behaviour attracts every arrow.</td></tr>
         <tr><td>Hide weak links</td><td><span class="ui">Auto</span> keeps the strongest links (twice as many as behaviours). <span class="ui">Show all</span> draws every link.</td><td>Show all when you need every link, for example for a table.</td></tr>
         <tr><td>Values</td><td>Per learner (average) or class total.</td><td>Class total for one class or one team.</td></tr>
         <tr><td>Fewest learners per link</td><td>Hides links that only a few learners made.</td><td>When a link may come from one or two unusual learners.</td></tr>
         <tr><td>Show loops</td><td>Draws a behaviour followed by itself.</td><td>Turn off if loops clutter the figure.</td></tr>
-        <tr><td>Merge back-to-back repeats</td><td>Joins consecutive rows of the same behaviour into one episode.</td><td>When your log splits one activity into many rows.</td></tr>
+        <tr><td>Merge back-to-back repeats</td><td>Joins rows of the same behaviour in a row into one episode. Any gap between them then counts as time in that behaviour.</td><td>When your log splits one activity into many rows.</td></tr>
         <tr><td>Check stability</td><td>Resamples learners 200 times. Links that appear in fewer than 80% of resamples are drawn dashed with a hollow arrowhead.</td><td>Before you report a link.</td></tr>
         <tr><td>Start each learner at 0′</td><td>Uses each learner's first event as their time zero.</td><td>Turn off when everyone started at the same clock time and that matters.</td></tr>
         <tr><td>Time as % of each session</td><td>Stretches each session to 0–100%, so phases line up when sessions differ in length.</td><td>When sessions have very different lengths.</td></tr>
@@ -246,7 +248,7 @@ S01,Debugging,09:03:45,09:07:10</code></pre>
     </ul>
 
     <h2 id="offline">Use it offline</h2>
-    <p>Click <span class="ui">Download tool</span> in the builder's top bar to save the whole builder as one file, <code>integrated-temporal-network-builder.html</code>. Double-click it to open it in your browser. It works without an internet connection; only the font changes to your system font.</p>
+    <p>In the builder, open <span class="ui">About</span> and click <span class="ui">Download the builder (HTML)</span> to save the whole builder as one file, <code>integrated-temporal-network-builder.html</code>. Double-click it to open it in your browser. It works without an internet connection; only the font changes to your system font.</p>
 
     <h2 id="trouble">Troubleshooting</h2>
     <h3>Some rows were skipped</h3>

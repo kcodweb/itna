@@ -103,6 +103,7 @@ section.alt .card{background:var(--bg)}
 
 /* Callouts */
 .callout{border:1px solid var(--note-line);background:var(--note);border-radius:12px;padding:14px 18px;margin:20px 0}
+.callout.start{border-color:var(--accent);background:var(--accent-soft)}
 .callout.caution{border-color:var(--caution-line);background:var(--caution)}
 .callout p{margin:0}
 .callout p+p{margin-top:8px}
