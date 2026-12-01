@@ -1,0 +1,11 @@
+# Only the site goes to Vercel: the builder, home page, manual and assets.
+node_modules
+tests
+scripts
+.github
+package.json
+package-lock.json
+CLAUDE.md
+.claude
+README.md
+preview.png
