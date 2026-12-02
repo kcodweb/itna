@@ -600,11 +600,11 @@ const svgOk = (svg) => {
     w.URL.createObjectURL = (b) => { blob = b; return 'blob:test'; };
     d.querySelector('#dl-tool').click();
     await wait(80);
-    assert.strictEqual(name, 'integrated-temporal-network-builder.html');
+    assert.strictEqual(name, 'itna-tool.html');
     const text = await new Promise((res) => { const fr = new w.FileReader(); fr.onload = () => res(fr.result); fr.readAsText(blob); });
-    assert(/^<!doctype html>/.test(text) && text.includes('Integrated Temporal Network builder') && text.includes('function figureBrief'), 'full page expected');
+    assert(/^<!doctype html>/.test(text) && text.includes('ITNA tool') && text.includes('function figureBrief'), 'full page expected');
     assert(text.includes('Build a network to see it here.'), 'the copy is the page as served, before any figure is drawn');
-    const copy = new JSDOM(text, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'file:///C:/Users/me/integrated-temporal-network-builder.html', beforeParse: (cw) => { cw.scrollTo = () => {}; } });
+    const copy = new JSDOM(text, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'file:///C:/Users/me/itna-tool.html', beforeParse: (cw) => { cw.scrollTo = () => {}; } });
     const errs = [];
     copy.window.addEventListener('error', (e) => errs.push(e.message));
     await wait(200);
@@ -654,7 +654,7 @@ const svgOk = (svg) => {
     assert.deepStrictEqual(r.errors, []);
     assert(!r.d.querySelector('#manual-link').hidden && !r.d.querySelector('#insights-link').hidden, 'shown inside the site');
     assert.strictEqual(r.d.querySelector('#manual-link').getAttribute('href'), '../manual/index.html');
-    const copy = load(null, 'file:///C:/Users/me/Downloads/integrated-temporal-network-builder.html');
+    const copy = load(null, 'file:///C:/Users/me/Downloads/itna-tool.html');
     await wait(200);
     assert(copy.d.querySelector('#manual-link').hidden, 'hidden in the downloaded copy');
   });

@@ -1,6 +1,8 @@
-# Integrated Temporal Network builder
+# ITNA: Integrated Temporal Network Analysis
 
 **How long, when, and what came next, in one figure.**
+
+**Website:** https://kcodweb.github.io/itna/
 
 Load a coded log of what learners did and when, and get one network that shows:
 
@@ -17,8 +19,8 @@ It works with self-regulated learning codes, collaboration moves, clickstream ev
 
 | | |
 |---|---|
-| **Open the builder** | `app/index.html` on the project website, or open the file from this folder |
-| **Try the sample** | `app/index.html?sample` loads 30 synthetic learners |
+| **Open the tool** | [kcodweb.github.io/itna/app/](https://kcodweb.github.io/itna/app/), or open `app/index.html` from this folder |
+| **Try the sample** | [kcodweb.github.io/itna/app/?sample](https://kcodweb.github.io/itna/app/?sample) loads 30 synthetic learners |
 | **Manual** | [`manual/index.html`](manual/index.html): prepare your data, build the figure, read it, change the settings, export |
 | **Insights guide** | [`manual/insights.html`](manual/insights.html): what to look for, how to check it, and how to write it up |
 
@@ -51,7 +53,7 @@ Times can be plain numbers (read as minutes), `12:30` (minutes and seconds), `09
 
 ## Use it offline
 
-In the builder, open **About** and click **Download the builder (HTML)** to save it as one file. Open that file in Chrome, Edge, Firefox or Safari. It needs no installation and no internet connection.
+In the tool, open **About** and click **Download the tool (HTML)** to save it as one file. Open that file in Chrome, Edge, Firefox or Safari. It needs no installation and no internet connection.
 
 ## Privacy
 
@@ -68,7 +70,7 @@ The site has no build step and no server code. Serve this folder with any static
 | Path | What it is |
 |---|---|
 | `index.html` | Home page |
-| `app/index.html` | The builder: one self-contained file |
+| `app/index.html` | The tool: one self-contained file |
 | `manual/` | Manual and insights guide |
 | `assets/` | Site styles, script and example figures |
 
@@ -76,7 +78,7 @@ The site has no build step and no server code. Serve this folder with any static
 
 ```
 npm install
-npm test               # smoke tests against the real builder
+npm test               # smoke tests against the real tool
 npm run site-figures   # re-export the example figures in assets/img/ from the built-in sample
 ```
 

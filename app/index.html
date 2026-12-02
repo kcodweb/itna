@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Integrated Temporal Network builder</title>
+<title>ITNA tool</title>
 <meta name="description" content="Upload a coded episode log (self-regulated learning, collaboration, clickstream and more) and get a network that shows time spent, when behaviours happened, and what followed what. Runs entirely in your browser.">
-<meta property="og:title" content="Integrated Temporal Network builder">
+<meta property="og:title" content="ITNA tool · Integrated Temporal Network Analysis">
 <meta property="og:description" content="A network for learning logs that shows duration, timing and sequence in one figure. Your data stays in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -364,9 +364,9 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
 <body>
 <header class="appbar">
   <div class="in">
-    <a class="brand" href="#" id="home" aria-label="Integrated Temporal Network builder, start page">
+    <a class="brand" href="#" id="home" aria-label="ITNA tool, start page">
       <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3"/><path d="M16 3.5 A12.5 12.5 0 0 1 28.5 16" fill="none" stroke="#4B3FB5" stroke-width="3"/><circle cx="16" cy="16" r="7" fill="#438CEB"/></svg>
-      <span><b>Integrated Temporal Network builder</b><small>Time and order in one figure</small></span>
+      <span><b>ITNA tool</b><small>Integrated Temporal Network Analysis</small></span>
     </a>
     <nav class="steps" aria-label="Steps">
       <button data-go="start" aria-current="step"><i>1</i><span class="lbl">Upload</span></button>
@@ -638,12 +638,12 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
 
 <dialog class="about" id="about" aria-labelledby="about-t">
   <button class="dlg-x" id="about-x" aria-label="Close">×</button>
-  <h2 id="about-t">About the builder</h2>
-  <p>The Integrated Temporal Network builder turns a coded episode log, such as self-regulated learning codes, collaboration moves or clickstream events, into one figure that shows how long learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened.</p>
+  <h2 id="about-t">About ITNA</h2>
+  <p>ITNA (Integrated Temporal Network Analysis) turns a coded episode log, such as self-regulated learning codes, collaboration moves or clickstream events, into one figure that shows how long learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened.</p>
   <p>The link logic is adapted from ordered network analysis (ONA). This is a descriptive figure, not a full ONA: it does not normalise, reduce dimensions or test differences between groups. For statistical comparisons, run ONA itself.</p>
   <h3>Your data</h3>
   <p>Everything runs in your browser and the log you load is never uploaded. The page remembers your last log on this device so it is there next time; use pseudonymous learner IDs and clear it when you are done with real student data. The AI reading is off until you use it, and then sends only the numeric summary shown under “See exactly what will be sent”.</p>
-  <div class="row"><button id="clear">Clear saved data</button><button id="dl-tool" data-save hidden>Download the builder (HTML)</button></div>
+  <div class="row"><button id="clear">Clear saved data</button><button id="dl-tool" data-save hidden>Download the tool (HTML)</button></div>
 </dialog>
 
 <dialog class="about" id="save-dlg" aria-labelledby="save-t">
@@ -654,7 +654,7 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
 </dialog>
 
 <footer class="foot">
-  <span><i>Integrated Temporal Network builder</i> [Web tool]. Code under the MIT licence.</span>
+  <span><i>ITNA: Integrated Temporal Network Analysis</i> [Web tool]. Code under the MIT licence.</span>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1379,7 +1379,7 @@ var AI_PROV={
   anthropic:{model:'claude-opus-5-5',models:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-4-5'],key:true},
   openai:{url:'https://api.openai.com/v1',models:[],key:true},
   local:{url:'http://localhost:11434/v1',models:['llama3.1','qwen2.5','gemma2','mistral'],key:false}};
-var AI_SYS=['You help learning-analytics researchers read one figure: a integrated temporal network made with the Integrated Temporal Network builder from a coded episode log, for example self-regulated learning codes, collaboration moves or clickstream events, over a session of minutes, hours or days. You receive the numbers behind the figure, not the image, and possibly a short description of the data from the researcher.',
+var AI_SYS=['You help learning-analytics researchers read one figure: an integrated temporal network made with ITNA (Integrated Temporal Network Analysis) from a coded episode log, for example self-regulated learning codes, collaboration moves or clickstream events, over a session of minutes, hours or days. You receive the numbers behind the figure, not the image, and possibly a short description of the data from the researcher.',
   '',
   'How the figure encodes the data:',
   '- Disc area = share of the time window spent in a behaviour (mean per learner unless stated as a class total).',
@@ -1526,7 +1526,7 @@ function init(){
   applyTheme();writeSettingsUI();
   // Links from the project site: show the manual, and let ?sample open the builder on the sample data.
   var inSite=false,demo=false;try{inSite=!sandboxed&&/^(https?|file):$/.test(location.protocol)&&/\/app\/(index\.html)?$/.test(location.pathname);demo=/[?&]sample(=|&|$)/.test(location.search);}catch(e){}
-  if(inSite){$('#manual-link').hidden=false;$('#insights-link').hidden=false;$('#guide-link').hidden=false;var hm=$('#home');hm.href='../index.html';hm.setAttribute('aria-label','Integrated Temporal Network builder, home page');hm.dataset.site='1';}
+  if(inSite){$('#manual-link').hidden=false;$('#insights-link').hidden=false;$('#guide-link').hidden=false;var hm=$('#home');hm.href='../index.html';hm.setAttribute('aria-label','ITNA, home page');hm.dataset.site='1';}
   // Returning visitors land on their last figure; first-time visitors see the upload step.
   var text=load('tona-data');
   if(demo){var st=sampleCSV();$('#data').value=st;analyse(st,SAMPLE_NAME,null);keepSaved=true;build(true);keepSaved=false;}
@@ -1631,7 +1631,7 @@ function init(){
     else if(e.key==='k'||e.key==='K'){S.notes=!S.notes;store('tona-settings-v4',S);render();}
     else if(e.key==='w'||e.key==='W'){toggleWin();}
     else if(e.key==='Escape'&&selected!=null){selected=null;render();}});
-  ['#dl-tool'].forEach(function(s){$(s).addEventListener('click',function(){if(SELF)saveFile('integrated-temporal-network-builder.html',SELF,this);});});
+  ['#dl-tool'].forEach(function(s){$(s).addEventListener('click',function(){if(SELF)saveFile('itna-tool.html',SELF,this);});});
   $('#copy-cap').addEventListener('click',function(){if(lastC)copyText(grp==='cmp'&&CMP?captionCompare():caption(lastC),'Caption copied. Paste it under the figure.');});
 
   // Side panel tabs (arrow keys move between them) and the About dialog
