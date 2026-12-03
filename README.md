@@ -86,11 +86,25 @@ npm test               # smoke tests against the real tool
 npm run site-figures   # re-export the example figures in assets/img/ from the built-in sample
 ```
 
-See `CLAUDE.md` for the code map, formulas and design rules.
 
 ## Cite
 
-Withheld for blind review.
+If you use ITNA in your work, please cite it:
+
+> Bansal, K., & Rajendran, R. (2026). *ITNA: Integrated Temporal Network Analysis* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24771437
+
+```bibtex
+@software{bansal_itna_2026,
+  author    = {Bansal, Karan and Rajendran, Ramkumar},
+  title     = {{ITNA}: Integrated Temporal Network Analysis},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24771437},
+  url       = {https://doi.org/10.5281/zenodo.24771437}
+}
+```
+
+This DOI always points to the latest version. To cite a specific version, use the DOI on its [Zenodo record](https://doi.org/10.5281/zenodo.24771437) (v1.0.0: [10.5281/zenodo.24771438](https://doi.org/10.5281/zenodo.24771438)). GitHub's **Cite this repository** button gives the same citation in other formats.
 
 ## Licence
 
