@@ -641,6 +641,9 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
   <h2 id="about-t">About ITNA</h2>
   <p>ITNA (Integrated Temporal Network Analysis) turns a coded episode log, such as self-regulated learning codes, collaboration moves or clickstream events, into one figure that shows how long learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened.</p>
   <p>The link logic is adapted from ordered network analysis (ONA). This is a descriptive figure, not a full ONA: it does not normalise, reduce dimensions or test differences between groups. For statistical comparisons, run ONA itself.</p>
+  <h3>How to cite</h3>
+  <p id="cite-text">Bansal, K., &amp; Rajendran, R. (2026). <i>ITNA: Integrated Temporal Network Analysis</i> [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24771437</p>
+  <div class="row"><button id="copy-cite">Copy citation</button></div>
   <h3>Your data</h3>
   <p>Everything runs in your browser and the log you load is never uploaded. The page remembers your last log on this device so it is there next time; use pseudonymous learner IDs and clear it when you are done with real student data. The AI reading is off until you use it, and then sends only the numeric summary shown under “See exactly what will be sent”.</p>
   <div class="row"><button id="clear">Clear saved data</button><button id="dl-tool" data-save hidden>Download the tool (HTML)</button></div>
@@ -654,7 +657,7 @@ dialog.about h3{font-size:14.5px;font-weight:600;margin:16px 0 6px}
 </dialog>
 
 <footer class="foot">
-  <span><i>ITNA: Integrated Temporal Network Analysis</i> [Web tool]. Code under the MIT licence.</span>
+  <span>Bansal &amp; Rajendran (2026). <i>ITNA: Integrated Temporal Network Analysis</i> [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24771437. Code under the MIT licence.</span>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1632,6 +1635,7 @@ function init(){
     else if(e.key==='w'||e.key==='W'){toggleWin();}
     else if(e.key==='Escape'&&selected!=null){selected=null;render();}});
   ['#dl-tool'].forEach(function(s){$(s).addEventListener('click',function(){if(SELF)saveFile('itna-tool.html',SELF,this);});});
+  $('#copy-cite').addEventListener('click',function(){copyText($('#cite-text').textContent,'Citation copied.');});
   $('#copy-cap').addEventListener('click',function(){if(lastC)copyText(grp==='cmp'&&CMP?captionCompare():caption(lastC),'Caption copied. Paste it under the figure.');});
 
   // Side panel tabs (arrow keys move between them) and the About dialog

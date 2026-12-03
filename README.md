@@ -2,7 +2,11 @@
 
 **How long, when, and what came next, in one figure.**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24771437.svg)](https://doi.org/10.5281/zenodo.24771437)
+
 **Website:** https://kcodweb.github.io/itna/
+
+**Cite:** Bansal, K., & Rajendran, R. (2026). *ITNA: Integrated Temporal Network Analysis* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24771437
 
 Load a coded log of what learners did and when, and get one network that shows:
 

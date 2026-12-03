@@ -10,10 +10,15 @@ authors:
     given-names: Ramkumar
     affiliation: Indian Institute of Technology Bombay
 version: 1.0.0
+doi: 10.5281/zenodo.24771437
 date-released: 2026-12-03
 license: MIT
 url: "https://kcodweb.github.io/itna/"
 repository-code: "https://github.com/kcodweb/itna"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24771437
+    description: All versions of ITNA (always resolves to the latest)
 abstract: >-
   ITNA is a free, open-source browser tool that turns a coded episode log
   (for example self-regulated learning codes, collaboration moves or

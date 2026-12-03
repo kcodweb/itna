@@ -81,6 +81,7 @@ h2.big{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;f
 section.alt .card{background:var(--bg)}
 .card h3{font-size:19px;margin:12px 0 6px;letter-spacing:-.01em}
 .card p{margin:0;color:var(--muted);font-size:16px}
+.card.cite p{color:var(--ink);margin:0 0 14px;overflow-wrap:anywhere}
 .card .q{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .card svg.ico{width:46px;height:34px;color:var(--ink)}
 .step-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800}

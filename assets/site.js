@@ -12,6 +12,17 @@
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
   }
 
+  // Copy buttons (the citation on the home page).
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = document.querySelector(b.getAttribute('data-copy'));
+      if (!src || !navigator.clipboard) return;
+      navigator.clipboard.writeText(src.innerText.trim()).then(function () {
+        var old = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1600);
+      }, function () {});
+    });
+  });
+
   var gal = document.querySelector('.gallery');
   document.querySelectorAll('[data-gal]').forEach(function (b) {
     b.addEventListener('click', function () {
