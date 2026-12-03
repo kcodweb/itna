@@ -1,0 +1,14 @@
+{
+  "title": "ITNA: Integrated Temporal Network Analysis",
+  "upload_type": "software",
+  "description": "<p>ITNA is a free, open-source browser tool that turns a coded episode log (for example self-regulated learning codes, collaboration moves or clickstream events) into one figure showing how long learners spent in each behaviour, when in the session it happened, what followed what, and when each link happened. The figure is descriptive; the log never leaves the browser.</p><p>Website: https://kcodweb.github.io/itna/</p>",
+  "creators": [
+    { "name": "Bansal, Karan", "affiliation": "Indian Institute of Technology Bombay" },
+    { "name": "Rajendran, Ramkumar", "affiliation": "Indian Institute of Technology Bombay" }
+  ],
+  "license": "MIT",
+  "keywords": ["learning analytics", "temporal analysis", "network visualisation", "self-regulated learning", "ordered network analysis"],
+  "related_identifiers": [
+    { "identifier": "https://kcodweb.github.io/itna/", "relation": "isDocumentedBy", "resource_type": "other" }
+  ]
+}
